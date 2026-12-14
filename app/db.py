@@ -1,30 +1,43 @@
 import os
+import httpx
 from dotenv import load_dotenv
-from supabase import create_client, Client
 
 load_dotenv()
 
-SUPABASE_URL = os.environ.get("SUPABASE_URL", "")
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
 SUPABASE_SERVICE_KEY = os.environ.get("SUPABASE_SERVICE_KEY", "")
 
-supabase: Client = create_client(SUPABASE_URL, SUPABASE_SERVICE_KEY)
+
+def _headers() -> dict:
+    if not SUPABASE_URL or not SUPABASE_SERVICE_KEY:
+        raise RuntimeError(
+            "Missing SUPABASE_URL or SUPABASE_SERVICE_KEY environment variables."
+        )
+    return {
+        "apikey": SUPABASE_SERVICE_KEY,
+        "Authorization": f"Bearer {SUPABASE_SERVICE_KEY}",
+        "Content-Type": "application/json",
+        "Prefer": "return=representation,resolution=merge-duplicates",
+    }
 
 
 def load_player_state(player_id: str) -> dict | None:
-    res = (
-        supabase.table("game_saves")
-        .select("state")
-        .eq("player_id", player_id)
-        .limit(1)
-        .execute()
-    )
-    if res.data:
-        return res.data[0]["state"]
-    return None
+    url = f"{SUPABASE_URL}/rest/v1/game_saves"
+    params = {"player_id": f"eq.{player_id}", "select": "state", "limit": "1"}
+    with httpx.Client(timeout=10.0) as client:
+        resp = client.get(url, headers=_headers(), params=params)
+        resp.raise_for_status()
+        rows = resp.json()
+        if rows:
+            return rows[0].get("state")
+        return None
 
 
 def save_player_state(player_id: str, state: dict) -> dict:
-    supabase.table("game_saves").upsert(
-        {"player_id": player_id, "state": state}
-    ).execute()
-    return state
+    url = f"{SUPABASE_URL}/rest/v1/game_saves"
+    params = {"on_conflict": "player_id"}
+    payload = {"player_id": player_id, "state": state}
+    with httpx.Client(timeout=10.0) as client:
+        resp = client.post(url, headers=_headers(), params=params, json=payload)
+        resp.raise_for_status()
+        return state
