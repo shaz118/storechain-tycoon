@@ -1,1 +1,1733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Storechain Tycoon — Command Dashboard</title>
+  <style>
+    :root {
+      --bg-base: #070b14;
+      --bg-surface: #0e1525;
+      --bg-card: #131c31;
+      --bg-card-hover: #18233d;
+      --bg-input: #0a101d;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-cyan: #22d3ee;
+      --accent-blue: #3b82f6;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-violet: #a855f7;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      --transition: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(34, 211, 238, 0.08), transparent 36%),
+        radial-gradient(circle at 88% 8%, rgba(59, 130, 246, 0.09), transparent 40%),
+        var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 14px clamp(12px, 2.2vw, 28px) 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* TOP COMMAND BAR */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(180deg, rgba(19, 28, 49, 0.95), rgba(14, 21, 37, 0.95));
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(12px);
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #04101d;
+      flex-shrink: 0;
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.25);
+    }
+
+    .brand-title-wrap {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: clamp(1rem, 1.5vw, 1.2rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .day-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .store-control-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .store-select,
+    .store-name-input,
+    .inline-input {
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .store-select:focus,
+    .store-name-input:focus,
+    .inline-input:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.14);
+    }
+
+    .store-name-input {
+      width: clamp(130px, 16vw, 200px);
+      font-weight: 600;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #06b6d4, #2563eb);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .btn-emerald {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #34d399;
+    }
+
+    .btn-rose {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(244, 63, 94, 0.42);
+      color: #fb7185;
+    }
+
+    .btn-amber {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fbbf24;
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 0.76rem;
+    }
+
+    .status-toggle {
+      min-width: 96px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .status-toggle.is-open {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #34d399;
+    }
+
+    .status-toggle.is-closed {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(244, 63, 94, 0.45);
+      color: #fb7185;
+    }
+
+    .kpi-mini-strip {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-left: 6px;
+    }
+
+    .kpi-mini {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .kpi-mini-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .kpi-mini-val {
+      font-size: 0.92rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* SECTION 1: TOP 5 GRAPHS GRID */
+    .graphs-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 1280px) {
+      .graphs-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .graphs-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 480px) {
+      .graphs-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(19, 28, 49, 0.92), rgba(14, 21, 37, 0.96));
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+    }
+
+    .card-tag {
+      font-size: 0.68rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.1);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .metric-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .metric-value {
+      font-size: clamp(1.2rem, 1.7vw, 1.55rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .delta-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .delta-up {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+    }
+
+    .delta-down {
+      background: rgba(244, 63, 94, 0.15);
+      color: #fb7185;
+    }
+
+    .delta-flat {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-secondary);
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 86px;
+      margin-top: auto;
+    }
+
+    .chart-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* SECTION 2: MIDDLE FINANCIAL & STORE STRIP */
+    .mid-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 1280px) {
+      .mid-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 820px) {
+      .mid-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      .mid-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    .pricing-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .price-pill {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      border-radius: var(--radius-sm);
+      padding: 6px 4px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all var(--transition);
+    }
+
+    .price-pill.active {
+      background: rgba(34, 211, 238, 0.16);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .lender-mini-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .lender-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: rgba(10, 16, 29, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.1);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+      font-size: 0.76rem;
+    }
+
+    .lender-name {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .lender-rate {
+      color: var(--accent-amber);
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    /* SECTION 3: LOWER INVENTORY & OPERATIONS DECK */
+    .ops-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .col-span-4 {
+      grid-column: span 4;
+    }
+
+    .col-span-6 {
+      grid-column: span 6;
+    }
+
+    @media (max-width: 1180px) {
+      .col-span-4,
+      .col-span-6 {
+        grid-column: span 6;
+      }
+      .ops-grid > .card:last-child {
+        grid-column: span 12;
+      }
+    }
+
+    @media (max-width: 780px) {
+      .col-span-4,
+      .col-span-6,
+      .ops-grid > .card:last-child {
+        grid-column: span 12;
+      }
+    }
+
+    .capacity-bar {
+      width: 100%;
+      height: 7px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .capacity-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue));
+      border-radius: 999px;
+      transition: width 260ms ease;
+    }
+
+    .inv-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    th {
+      text-align: left;
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      padding: 6px 6px;
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 8px 6px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.07);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .stock-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stock-ok {
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+    }
+
+    .stock-low {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+    }
+
+    .stock-empty {
+      background: rgba(244, 63, 94, 0.16);
+      color: #fb7185;
+    }
+
+    .upgrade-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(10, 16, 29, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    .upgrade-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .upgrade-name {
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .upgrade-desc {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    .event-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .event-item {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(10, 16, 29, 0.7);
+      border-left: 3px solid var(--accent-cyan);
+      font-size: 0.78rem;
+    }
+
+    .event-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .event-day {
+      font-size: 0.68rem;
+      color: var(--accent-cyan);
+      text-transform: uppercase;
+    }
+
+    .event-desc {
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+    }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.74);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .modal-close:hover {
+      color: var(--text-primary);
+      background: var(--bg-card);
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .loan-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* TOAST */
+    .toast-container {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 200;
+      max-width: calc(100vw - 36px);
+    }
+
+    .toast {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--accent-cyan);
+      color: var(--text-primary);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      animation: slideIn 200ms ease;
+    }
+
+    .toast.error {
+      border-left-color: var(--accent-rose);
+    }
+
+    .toast.success {
+      border-left-color: var(--accent-emerald);
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP COMMAND BAR -->
+    <header class="topbar">
+      <div class="brand-cluster">
+        <div class="brand-badge">SC</div>
+        <div class="brand-title-wrap">
+          <div class="brand-title">
+            <span>Storechain Tycoon</span>
+            <span class="day-pill" id="dayBadge">Day 1</span>
+          </div>
+          <div class="brand-sub" id="chainSummaryText">1 Active Branch • Reputation 62/100 • Synced with FastAPI + Supabase</div>
+        </div>
+      </div>
+
+      <div class="store-control-cluster">
+        <select id="storeSelect" class="store-select" aria-label="Select Active Store"></select>
+        <input id="storeNameInput" type="text" class="store-name-input" maxlength="32" placeholder="Store Name..." aria-label="Store Name" />
+        <button id="toggleOpenBtn" class="btn status-toggle is-open" type="button">OPEN</button>
+        <button id="openBranchModalBtn" class="btn btn-sm" type="button">+ Branch</button>
+        <button id="nextDayBtn" class="btn btn-primary" type="button">Next Day ▶</button>
+        <button id="autoDayBtn" class="btn btn-sm" type="button">Auto: OFF</button>
+        <button id="resetGameBtn" class="btn btn-sm btn-rose" type="button" title="Reset Save">Reset</button>
+      </div>
+
+      <div class="kpi-mini-strip">
+        <div class="kpi-mini">
+          <span class="kpi-mini-label">Reputation</span>
+          <span class="kpi-mini-val" id="repMiniVal" style="color: var(--accent-cyan);">62</span>
+        </div>
+        <div class="kpi-mini">
+          <span class="kpi-mini-label">Net Worth</span>
+          <span class="kpi-mini-val" id="netWorthMiniVal" style="color: var(--accent-emerald);">$12,450</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ROW 1: 5 ANALYTICS GRAPHS -->
+    <section class="graphs-grid" aria-label="Performance Graphs">
+      <article class="card">
+        <div class="card-header">
+          <span class="card-title">Graph 1 • Daily Revenue</span>
+          <span class="card-tag">Sales</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-value" id="g1Val">$1,340</span>
+          <span class="delta-badge delta-up" id="g1Delta">+4.7%</span>
+        </div>
+        <div class="chart-wrap"><canvas id="chartRevenue"></canvas></div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <span class="card-title">Graph 2 • Net Profit</span>
+          <span class="card-tag">Margin</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-value" id="g2Val">$610</span>
+          <span class="delta-badge delta-up" id="g2Delta">+8.9%</span>
+        </div>
+        <div class="chart-wrap"><canvas id="chartProfit"></canvas></div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <span class="card-title">Graph 3 • Foot Traffic</span>
+          <span class="card-tag">Visitors</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-value" id="g3Val">89</span>
+          <span class="delta-badge delta-up" id="g3Delta">+6.0%</span>
+        </div>
+        <div class="chart-wrap"><canvas id="chartCustomers"></canvas></div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <span class="card-title">Graph 4 • Cash Trajectory</span>
+          <span class="card-tag">Liquidity</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-value" id="g4Val">$12,500</span>
+          <span class="delta-badge delta-flat" id="g4Delta">0.0%</span>
+        </div>
+        <div class="chart-wrap"><canvas id="chartCash"></canvas></div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <span class="card-title">Graph 5 • Net Worth</span>
+          <span class="card-tag">Equity</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-value" id="g5Val">$17,450</span>
+          <span class="delta-badge delta-up" id="g5Delta">+3.9%</span>
+        </div>
+        <div class="chart-wrap"><canvas id="chartNetWorth"></canvas></div>
+      </article>
+    </section>
+
+    <!-- ROW 2: MIDDLE FINANCIAL & STORE STRIP -->
+    <section class="mid-grid" aria-label="Financial and Store Overview">
+      <!-- CASH IN HAND -->
+      <article class="card">
+        <div class="card-header">
+          <span class="card-title">Cash in Hand</span>
+          <span class="card-tag" id="adBoostTag">Ads: Inactive</span>
+        </div>
+        <div class="metric-value" id="cashInHandVal" style="color: var(--accent-emerald);">$12,500.00</div>
+        <div class="stat-sub" id="dailyOverheadHint">Est. daily branch overhead: $185.00</div>
+        <div class="card-actions">
+          <button id="runAdBtn" class="btn btn-sm btn-emerald" type="button">Ad Blitz ($500)</button>
+        </div>
+      </article>
+
+      <!-- DEBT REMAINING + DETAILS -->
+      <article class="card">
+        <div class="card-header">
+          <span class="card-title">Debt Remaining</span>
+          <span class="card-tag" id="loanCountTag">1 Active Loan</span>
+        </div>
+        <div class="metric-value" id="debtRemainingVal" style="color: var(--accent-rose);">$5,000.00</div>
+        <div class="stat-sub" id="dailyInterestHint">Daily interest accrual: ~$60.00/day</div>
+        <div class="card-actions">
+          <button id="openDebtModalBtn" class="btn btn-sm btn-amber" type="button">Details &amp; Repay</button>
+          <button id="quickPay1kBtn" class="btn btn-sm" type="button">Pay $1,000</button>
+        </div>
+      </article>
+
+      <!-- PRICING & STORE STRATEGY -->
+      <article class="card">
+        <div class="card-header">
+          <span class="card-title">Store Pricing Tier</span>
+          <span class="card-tag" id="pricingEffectTag">1.00x Price</span>
+        </div>
+        <div class="pricing-group" id="pricingGroup">
+          <button class="price-pill" data-pricing="budget" type="button">Budget<br/><span style="font-size:0.65rem;opacity:0.8;">-15% / +35%</span></button>
+          <button class="price-pill active" data-pricing="standard" type="button">Standard<br/><span style="font-size:0.65rem;opacity:0.8;">1.0x / 1.0x</span></button>
+          <button class="price-pill" data-pricing="premium" type="button">Premium<br/><span style="font-size:0.65rem;opacity:0.8;">+25% / -28%</span></button>
+        </div>
+        <div class="stat-sub" id="activeStoreStatusHint">Branch is currently operating normally.</div>
+      </article>
+
+      <!-- OTHER STORES & TOTAL ASSETS VALUE -->
+      <article class="card">
+        <div class="card-header">
+          <span class="card-title">Total Assets Value</span>
+          <span class="card-tag" id="otherStoresCountTag">0 Other Stores</span>
+        </div>
+        <div class="metric-value" id="totalAssetsVal" style="color: var(--accent-cyan);">$22,450.00</div>
+        <div class="stat-sub" id="otherStoresListHint">Only flagship active • Next branch: $10,000</div>
+        <div class="card-actions">
+          <button id="openBranchModalBtn2" class="btn btn-sm" type="button">Expand Chain</button>
+        </div>
+      </article>
+
+      <!-- MONEY LENDERS -->
+      <article class="card">
+        <div class="card-header">
+          <span class="card-title">Money Lenders</span>
+          <span class="card-tag">Credit Lines</span>
+        </div>
+        <div class="lender-mini-list">
+          <div class="lender-row">
+            <div>
+              <div class="lender-name">Metro Community</div>
+              <div class="lender-rate">1.2%/day • Max $25k</div>
+            </div>
+            <button class="btn btn-sm" type="button" onclick="openLoanModal('metro')">Borrow</button>
+          </div>
+          <div class="lender-row">
+            <div>
+              <div class="lender-name">Apex Commercial</div>
+              <div class="lender-rate">2.5%/day • Rep 45+</div>
+            </div>
+            <button class="btn btn-sm" type="button" onclick="openLoanModal('apex')">Borrow</button>
+          </div>
+          <div class="lender-row">
+            <div>
+              <div class="lender-name">Vanguard PE</div>
+              <div class="lender-rate">4.8%/day • Max $200k</div>
+            </div>
+            <button class="btn btn-sm btn-amber" type="button" onclick="openLoanModal('shadow')">Borrow</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ROW 3: BOTTOM INVENTORY, MARKET & OPERATIONS -->
+    <section class="ops-grid" aria-label="Inventory, Market and Operations">
+      <!-- BACK ROOM INVENTORY -->
+      <article class="card col-span-4">
+        <div class="card-header">
+          <span class="card-title">Back Room Inventory</span>
+          <span class="card-tag" id="backroomCapLabel">175 / 250 units</span>
+        </div>
+        <div class="capacity-bar">
+          <div class="capacity-fill" id="backroomCapBar" style="width: 70%;"></div>
+        </div>
+        <div class="inv-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Stock</th>
+                <th>Cost</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="backroomTbody"></tbody>
+          </table>
+        </div>
+        <div class="card-actions">
+          <button id="restockAllBtn" class="btn btn-sm btn-primary" type="button">Move All to Shelves</button>
+        </div>
+      </article>
+
+      <!-- STORE INVENTORY -->
+      <article class="card col-span-4">
+        <div class="card-header">
+          <span class="card-title">Store Inventory (Shelves)</span>
+          <span class="card-tag" id="shelfCapLabel">87 / 180 units</span>
+        </div>
+        <div class="capacity-bar">
+          <div class="capacity-fill" id="shelfCapBar" style="width: 48%; background: linear-gradient(90deg, var(--accent-emerald), var(--accent-cyan));"></div>
+        </div>
+        <div class="inv-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>On Shelf</th>
+                <th>Sale Price</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="shelvesTbody"></tbody>
+          </table>
+        </div>
+        <div class="stat-sub" id="shelfAlertSummary">Shelves well stocked for today's shoppers.</div>
+      </article>
+
+      <!-- WHOLESALE MARKET -->
+      <article class="card col-span-4">
+        <div class="card-header">
+          <span class="card-title">Wholesale Market</span>
+          <span class="card-tag">Buy Bulk</span>
+        </div>
+        <div class="inv-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Supply</th>
+                <th>Rate</th>
+                <th>24h</th>
+                <th>Order</th>
+              </tr>
+            </thead>
+            <tbody id="marketTbody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- UPGRADES -->
+      <article class="card col-span-6">
+        <div class="card-header">
+          <span class="card-title">Branch Upgrades</span>
+          <span class="card-tag">Infrastructure</span>
+        </div>
+        <div id="upgradesList" style="display: flex; flex-direction: column; gap: 8px;"></div>
+      </article>
+
+      <!-- LIVE EVENT LOG -->
+      <article class="card col-span-6">
+        <div class="card-header">
+          <span class="card-title">Operations &amp; Event Log</span>
+          <span class="card-tag">Live Feed</span>
+        </div>
+        <div class="event-feed" id="eventFeed"></div>
+      </article>
+    </section>
+  </div>
+
+  <!-- MODAL: NEW BRANCH -->
+  <div class="modal-backdrop" id="branchModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Open New Store Branch</h3>
+        <button class="modal-close" type="button" onclick="closeModal('branchModal')">✕</button>
+      </div>
+      <p class="stat-sub" id="branchCostDesc">Opening a new branch costs $10,000 and expands your store chain.</p>
+      <div class="form-group">
+        <label class="form-label" for="newBranchNameInput">Branch Name</label>
+        <input id="newBranchNameInput" type="text" class="inline-input" maxlength="32" placeholder="e.g., Harbor Plaza Branch" />
+      </div>
+      <div class="card-actions" style="justify-content: flex-end;">
+        <button class="btn" type="button" onclick="closeModal('branchModal')">Cancel</button>
+        <button id="confirmOpenBranchBtn" class="btn btn-primary" type="button">Launch Branch</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DEBT & LOANS -->
+  <div class="modal-backdrop" id="debtModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Debt Details &amp; Repayments</h3>
+        <button class="modal-close" type="button" onclick="closeModal('debtModal')">✕</button>
+      </div>
+      <div id="activeLoansContainer" style="display: flex; flex-direction: column; gap: 10px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: TAKE LOAN -->
+  <div class="modal-backdrop" id="loanModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="loanModalTitle">Request Commercial Loan</h3>
+        <button class="modal-close" type="button" onclick="closeModal('loanModal')">✕</button>
+      </div>
+      <p class="stat-sub" id="loanModalMeta"></p>
+      <div class="form-group">
+        <label class="form-label" for="loanAmountInput">Loan Amount ($)</label>
+        <input id="loanAmountInput" type="number" class="inline-input" min="500" step="500" value="5000" />
+      </div>
+      <div class="card-actions" style="justify-content: flex-end;">
+        <button class="btn" type="button" onclick="closeModal('loanModal')">Cancel</button>
+        <button id="confirmLoanBtn" class="btn btn-amber" type="button">Approve Loan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    const LENDER_META = {
+      metro: { name: "Metro Community Bank", rate: 0.012, max: 25000, minRep: 0 },
+      apex: { name: "Apex Commercial Capital", rate: 0.025, max: 75000, minRep: 45 },
+      shadow: { name: "Vanguard Private Equity", rate: 0.048, max: 200000, minRep: 0 },
+    };
+
+    const UPGRADE_META = {
+      staff: { label: "Store Staff", desc: "Boosts checkout speed & foot traffic", base: 1200, scale: 1.55, max: 10 },
+      shelves: { label: "Display Shelves", desc: "Increases shelf capacity per product", base: 1500, scale: 1.50, max: 10 },
+      backroom: { label: "Back Room Storage", desc: "Expands bulk stockroom capacity", base: 1800, scale: 1.50, max: 10 },
+    };
+
+    const PRICING_META = {
+      budget: { priceMult: 0.85, label: "0.85x Price • +35% Traffic" },
+      standard: { priceMult: 1.00, label: "1.00x Price • Standard Traffic" },
+      premium: { priceMult: 1.25, label: "1.25x Price • -28% Traffic" },
+    };
+
+    // Persistent player ID stored locally and synced with FastAPI + Supabase
+    let playerId = localStorage.getItem("storechain_player_id");
+    if (!playerId) {
+      playerId = "player_" + (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2, 12));
+      localStorage.setItem("storechain_player_id", playerId);
+    }
+
+    let gameState = null;
+    let selectedLenderKey = "metro";
+    let autoTimer = null;
+    let isBusy = false;
+
+    function fmtMoney(num) {
+      const n = Number(num || 0);
+      const sign = n < 0 ? "-" : "";
+      return sign + "$" + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtCompact(num) {
+      const n = Number(num || 0);
+      if (Math.abs(n) >= 1000000) return (n / 1000000).toFixed(2) + "M";
+      if (Math.abs(n) >= 10000) return (n / 1000).toFixed(1) + "k";
+      return Math.round(n).toLocaleString("en-US");
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = `toast ${type}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(6px)";
+        el.style.transition = "all 180ms ease";
+        setTimeout(() => el.remove(), 200);
+      }, 2800);
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    // FastAPI Action Dispatcher
+    async function dispatchAction(action, payload = {}, silentSuccess = false) {
+      if (isBusy) return;
+      isBusy = true;
+      setControlsDisabled(true);
+      try {
+        const res = await fetch("/api/action", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ player_id: playerId, action, payload }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.detail || "Action could not be completed", "error");
+          return null;
+        }
+        gameState = data.state;
+        renderAll(data.summary);
+        if (!silentSuccess && action !== "next_day" && action !== "select_store") {
+          showToast("Saved to Supabase", "success");
+        }
+        return data;
+      } catch (err) {
+        showToast("Network error contacting FastAPI server", "error");
+        return null;
+      } finally {
+        isBusy = false;
+        setControlsDisabled(false);
+      }
+    }
+
+    function setControlsDisabled(disabled) {
+      document.getElementById("nextDayBtn").disabled = disabled;
+      document.getElementById("toggleOpenBtn").disabled = disabled;
+    }
+
+    async function initGame() {
+      try {
+        const res = await fetch(`/api/state/${encodeURIComponent(playerId)}`);
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.detail || "Failed to load game state", "error");
+          return;
+        }
+        gameState = data.state;
+        renderAll(data.summary);
+      } catch (err) {
+        showToast("Could not connect to /api/state", "error");
+      }
+    }
+
+    function getActiveStore() {
+      if (!gameState || !gameState.stores?.length) return null;
+      return gameState.stores.find((s) => s.id === gameState.activeStoreId) || gameState.stores[0];
+    }
+
+    function renderAll(summary = null) {
+      if (!gameState) return;
+      const store = getActiveStore();
+      if (!store) return;
+
+      const totalDebt = summary?.totalDebt ?? gameState.loans.reduce((acc, l) => acc + Number(l.remaining || 0), 0);
+      const totalAssets = summary?.totalAssets ?? computeFallbackAssets(gameState);
+      const netWorth = summary?.netWorth ?? (totalAssets - totalDebt);
+
+      renderTopbar(store, netWorth);
+      renderGraphs();
+      renderMiddleStrip(store, totalDebt, totalAssets);
+      renderInventoryAndMarket(store);
+      renderUpgrades(store);
+      renderEvents();
+    }
+
+    function computeFallbackAssets(state) {
+      let inv = 0;
+      let up = 0;
+      for (const s of state.stores || []) {
+        for (const i of s.backroom || []) inv += i.qty * i.unitCost;
+        for (const i of s.shelves || []) inv += i.qty * i.unitCost;
+        up += (s.upgrades?.staff || 1) * 900 + (s.upgrades?.shelves || 1) * 1100 + (s.upgrades?.backroom || 1) * 1300;
+      }
+      return Number(state.cash || 0) + inv + up + (state.stores?.length || 1) * 8000;
+    }
+
+    function renderTopbar(store, netWorth) {
+      document.getElementById("dayBadge").textContent = `Day ${gameState.day}`;
+      document.getElementById("chainSummaryText").textContent =
+        `${gameState.stores.length} ${gameState.stores.length === 1 ? "Branch" : "Branches"} • Reputation ${gameState.reputation}/100 • Cloud Sync Active`;
+
+      const select = document.getElementById("storeSelect");
+      select.innerHTML = gameState.stores
+        .map((s) => `<option value="${s.id}" ${s.id === store.id ? "selected" : ""}>${escapeHtml(s.name)} (${s.isOpen ? "OPEN" : "CLOSED"})</option>`)
+        .join("");
+
+      const nameInput = document.getElementById("storeNameInput");
+      if (document.activeElement !== nameInput) {
+        nameInput.value = store.name;
+      }
+
+      const toggleBtn = document.getElementById("toggleOpenBtn");
+      if (store.isOpen) {
+        toggleBtn.textContent = "OPEN";
+        toggleBtn.className = "btn status-toggle is-open";
+      } else {
+        toggleBtn.textContent = "CLOSED";
+        toggleBtn.className = "btn status-toggle is-closed";
+      }
+
+      document.getElementById("repMiniVal").textContent = `${gameState.reputation}`;
+      const nwEl = document.getElementById("netWorthMiniVal");
+      nwEl.textContent = "$" + fmtCompact(netWorth);
+      nwEl.style.color = netWorth >= 0 ? "var(--accent-emerald)" : "var(--accent-rose)";
+    }
+
+    function renderGraphs() {
+      const h = gameState.history || {};
+      const configs = [
+        { id: "chartRevenue", valId: "g1Val", delId: "g1Delta", series: h.revenue || [0], color: "#22d3ee", isMoney: true, bar: false },
+        { id: "chartProfit", valId: "g2Val", delId: "g2Delta", series: h.profit || [0], color: "#10b981", isMoney: true, bar: true },
+        { id: "chartCustomers", valId: "g3Val", delId: "g3Delta", series: h.customers || [0], color: "#a855f7", isMoney: false, bar: true },
+        { id: "chartCash", valId: "g4Val", delId: "g4Delta", series: h.cash || [0], color: "#3b82f6", isMoney: true, bar: false },
+        { id: "chartNetWorth", valId: "g5Val", delId: "g5Delta", series: h.netWorth || [0], color: "#f59e0b", isMoney: true, bar: false },
+      ];
+
+      for (const cfg of configs) {
+        const arr = cfg.series.length ? cfg.series : [0];
+        const latest = arr[arr.length - 1];
+        const prev = arr.length > 1 ? arr[arr.length - 2] : latest;
+
+        document.getElementById(cfg.valId).textContent = cfg.isMoney
+          ? "$" + fmtCompact(latest)
+          : Math.round(latest).toLocaleString("en-US");
+
+        const badge = document.getElementById(cfg.delId);
+        if (prev === 0) {
+          badge.textContent = "0.0%";
+          badge.className = "delta-badge delta-flat";
+        } else {
+          const pct = ((latest - prev) / Math.abs(prev)) * 100;
+          const sign = pct > 0 ? "+" : "";
+          badge.textContent = `${sign}${pct.toFixed(1)}%`;
+          badge.className = `delta-badge ${pct > 0.05 ? "delta-up" : pct < -0.05 ? "delta-down" : "delta-flat"}`;
+        }
+
+        drawSparkCanvas(cfg.id, arr, cfg.color, cfg.bar);
+      }
+    }
+
+    function drawSparkCanvas(canvasId, values, color, isBar) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(120, rect.width || canvas.parentElement.clientWidth || 200);
+      const h = Math.max(56, rect.height || 86);
+
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+
+      const ctx = canvas.getContext("2d");
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      const padX = 4;
+      const padTop = 8;
+      const padBot = 8;
+      const plotW = Math.max(10, w - padX * 2);
+      const plotH = Math.max(10, h - padTop - padBot);
+
+      const minV = Math.min(...values);
+      const maxV = Math.max(...values);
+      const span = maxV - minV === 0 ? Math.max(1, Math.abs(maxV) * 0.2) : maxV - minV;
+
+      const normY = (v) => padTop + plotH - ((v - minV) / span) * plotH;
+
+      // Subtle baseline
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padX, h - padBot);
+      ctx.lineTo(w - padX, h - padBot);
+      ctx.stroke();
+
+      if (isBar) {
+        const gap = 4;
+        const barW = Math.max(4, (plotW - gap * (values.length - 1)) / values.length);
+        values.forEach((v, idx) => {
+          const x = padX + idx * (barW + gap);
+          const y = normY(v);
+          const barH = Math.max(3, h - padBot - y);
+          ctx.fillStyle = v < 0 ? "rgba(244, 63, 94, 0.72)" : color + "b8";
+          ctx.beginPath();
+          ctx.roundRect(x, y, barW, barH, 3);
+          ctx.fill();
+        });
+      } else {
+        const stepX = values.length > 1 ? plotW / (values.length - 1) : 0;
+        const pts = values.map((v, i) => ({
+          x: padX + (values.length > 1 ? i * stepX : plotW / 2),
+          y: normY(v),
+        }));
+
+        // Area gradient
+        const grad = ctx.createLinearGradient(0, padTop, 0, h - padBot);
+        grad.addColorStop(0, color + "44");
+        grad.addColorStop(1, color + "00");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, h - padBot);
+        pts.forEach((p) => ctx.lineTo(p.x, p.y));
+        ctx.lineTo(pts[pts.length - 1].x, h - padBot);
+        ctx.closePath();
+        ctx.fill();
+
+        // Line
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.2;
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        pts.forEach((p, idx) => {
+          if (idx === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        });
+        ctx.stroke();
+
+        // Latest point dot
+        const last = pts[pts.length - 1];
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(last.x, last.y, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function renderMiddleStrip(store, totalDebt, totalAssets) {
+      document.getElementById("cashInHandVal").textContent = fmtMoney(gameState.cash);
+
+      const adDays = store.adBoostDays || 0;
+      const adTag = document.getElementById("adBoostTag");
+      adTag.textContent = adDays > 0 ? `Ads: ${adDays}d left` : "Ads: Inactive";
+      adTag.style.color = adDays > 0 ? "#34d399" : "";
+
+      const overhead = 120 + (store.upgrades?.staff || 1) * 65;
+      document.getElementById("dailyOverheadHint").textContent = `Est. daily branch overhead: ${fmtMoney(overhead)}`;
+
+      document.getElementById("debtRemainingVal").textContent = fmtMoney(totalDebt);
+      document.getElementById("loanCountTag").textContent =
+        `${gameState.loans.length} Active ${gameState.loans.length === 1 ? "Loan" : "Loans"}`;
+
+      const dailyInt = gameState.loans.reduce((sum, l) => sum + Number(l.remaining || 0) * Number(l.dailyRate || 0), 0);
+      document.getElementById("dailyInterestHint").textContent = `Daily interest accrual: ~${fmtMoney(dailyInt)}/day`;
+
+      // Pricing buttons
+      document.querySelectorAll("#pricingGroup .price-pill").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.pricing === store.pricing);
+      });
+      const pMeta = PRICING_META[store.pricing] || PRICING_META.standard;
+      document.getElementById("pricingEffectTag").textContent = store.pricing.toUpperCase();
+      document.getElementById("activeStoreStatusHint").textContent =
+        store.isOpen ? `${pMeta.label}` : "Store is CLOSED — zero sales, overhead still applies.";
+
+      // Assets & Other Stores
+      const otherStores = gameState.stores.filter((s) => s.id !== store.id);
+      const nextBranchCost = 10000 * gameState.stores.length;
+      document.getElementById("totalAssetsVal").textContent = fmtMoney(totalAssets);
+      document.getElementById("otherStoresCountTag").textContent =
+        `${otherStores.length} Other ${otherStores.length === 1 ? "Store" : "Stores"}`;
+      document.getElementById("otherStoresListHint").textContent = otherStores.length
+        ? `Other: ${otherStores.map((s) => s.name).join(", ")}`
+        : `Single branch • Next branch: ${fmtMoney(nextBranchCost)}`;
+    }
+
+    function renderInventoryAndMarket(store) {
+      const backroomMax = (store.upgrades?.backroom || 1) * 250;
+      const backroomTotal = store.backroom.reduce((sum, i) => sum + i.qty, 0);
+      document.getElementById("backroomCapLabel").textContent = `${backroomTotal} / ${backroomMax} units`;
+      document.getElementById("backroomCapBar").style.width = `${Math.min(100, (backroomTotal / backroomMax) * 100)}%`;
+
+      document.getElementById("backroomTbody").innerHTML = store.backroom
+        .map(
+          (item) => `
+          <tr>
+            <td><strong>${escapeHtml(item.name)}</strong></td>
+            <td>${item.qty}</td>
+            <td>$${Number(item.unitCost).toFixed(2)}</td>
+            <td>
+              <button class="btn btn-sm" type="button" onclick="restockItem('${item.id}')" ${item.qty <= 0 ? "disabled" : ""}>
+                Stock Shelf
+              </button>
+            </td>
+          </tr>`
+        )
+        .join("");
+
+      const shelfCapPerItem = (store.upgrades?.shelves || 1) * 45;
+      const shelfMaxTotal = shelfCapPerItem * store.shelves.length;
+      const shelfTotal = store.shelves.reduce((sum, i) => sum + i.qty, 0);
+      document.getElementById("shelfCapLabel").textContent = `${shelfTotal} / ${shelfMaxTotal} units`;
+      document.getElementById("shelfCapBar").style.width = `${Math.min(100, (shelfTotal / shelfMaxTotal) * 100)}%`;
+
+      const priceMult = (PRICING_META[store.pricing] || PRICING_META.standard).priceMult;
+      let lowCount = 0;
+
+      document.getElementById("shelvesTbody").innerHTML = store.shelves
+        .map((item) => {
+          const effPrice = (item.retailPrice * priceMult).toFixed(2);
+          let badgeClass = "stock-ok";
+          let label = "Healthy";
+          if (item.qty === 0) {
+            badgeClass = "stock-empty";
+            label = "Out";
+            lowCount++;
+          } else if (item.qty <= 8) {
+            badgeClass = "stock-low";
+            label = "Low";
+            lowCount++;
+          }
+          return `
+            <tr>
+              <td><strong>${escapeHtml(item.name)}</strong></td>
+              <td>${item.qty} <span style="color:var(--text-muted);font-size:0.7rem;">/${shelfCapPerItem}</span></td>
+              <td>$${effPrice}</td>
+              <td><span class="stock-chip ${badgeClass}">${label}</span></td>
+            </tr>`;
+        })
+        .join("");
+
+      document.getElementById("shelfAlertSummary").textContent =
+        lowCount > 0
+          ? `${lowCount} shelf item(s) low or out of stock — restock from Back Room!`
+          : "All shelves well stocked for today's shoppers.";
+
+      document.getElementById("marketTbody").innerHTML = gameState.market
+        .map((m) => {
+          const trendUp = (m.trend || 0) >= 0;
+          return `
+            <tr>
+              <td><strong>${escapeHtml(m.name)}</strong></td>
+              <td>$${Number(m.wholesale).toFixed(2)}</td>
+              <td style="color:${trendUp ? "var(--accent-emerald)" : "var(--accent-rose)"};font-weight:700;">
+                ${trendUp ? "+" : ""}${(m.trend || 0).toFixed(1)}%
+              </td>
+              <td>
+                <button class="btn btn-sm btn-emerald" type="button" onclick="buyWholesale('${m.id}', 15)">
+                  +15 ($${(m.wholesale * 15).toFixed(0)})
+                </button>
+              </td>
+            </tr>`;
+        })
+        .join("");
+    }
+
+    function renderUpgrades(store) {
+      const container = document.getElementById("upgradesList");
+      container.innerHTML = Object.entries(UPGRADE_META)
+        .map(([key, meta]) => {
+          const lvl = store.upgrades?.[key] || 1;
+          const isMax = lvl >= meta.max;
+          const cost = Math.round(meta.base * Math.pow(meta.scale, lvl - 1));
+          return `
+            <div class="upgrade-item">
+              <div class="upgrade-meta">
+                <span class="upgrade-name">${meta.label} <span style="color:var(--accent-cyan);">Lv.${lvl}/${meta.max}</span></span>
+                <span class="upgrade-desc">${meta.desc}</span>
+              </div>
+              <button class="btn btn-sm" type="button" ${isMax ? "disabled" : ""} onclick="buyUpgrade('${key}')">
+                ${isMax ? "MAXED" : `Upgrade ($${cost.toLocaleString()})`}
+              </button>
+            </div>`;
+        })
+        .join("");
+    }
+
+    function renderEvents() {
+      const feed = document.getElementById("eventFeed");
+      const events = gameState.events || [];
+      if (!events.length) {
+        feed.innerHTML = `<div class="event-item"><div class="event-desc">No events recorded yet.</div></div>`;
+        return;
+      }
+      feed.innerHTML = events
+        .map(
+          (ev) => `
+          <div class="event-item">
+            <div class="event-head">
+              <span>${escapeHtml(ev.title)}</span>
+              <span class="event-day">Day ${ev.day}</span>
+            </div>
+            <div class="event-desc">${escapeHtml(ev.desc)}</div>
+          </div>`
+        )
+        .join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Action Helpers
+    function restockItem(itemId) {
+      dispatchAction("restock_shelves", { storeId: gameState.activeStoreId, itemId });
+    }
+
+    function buyWholesale(itemId, qty) {
+      dispatchAction("buy_wholesale", { storeId: gameState.activeStoreId, itemId, qty });
+    }
+
+    function buyUpgrade(upgradeType) {
+      dispatchAction("upgrade_store", { storeId: gameState.activeStoreId, upgradeType });
+    }
+
+    function openLoanModal(lenderKey) {
+      selectedLenderKey = lenderKey;
+      const meta = LENDER_META[lenderKey];
+      document.getElementById("loanModalTitle").textContent = meta.name;
+      document.getElementById("loanModalMeta").textContent =
+        `Daily Rate: ${(meta.rate * 100).toFixed(1)}% • Max: $${meta.max.toLocaleString()} • Min Reputation: ${meta.minRep} (Current: ${gameState.reputation})`;
+      document.getElementById("loanAmountInput").max = meta.max;
+      document.getElementById("loanAmountInput").value = Math.min(5000, meta.max);
+      openModal("loanModal");
+    }
+
+    function renderDebtModal() {
+      const box = document.getElementById("activeLoansContainer");
+      if (!gameState.loans.length) {
+        box.innerHTML = `<p class="stat-sub">You are completely debt-free! 🎉</p>`;
+        return;
+      }
+      box.innerHTML = gameState.loans
+        .map(
+          (loan) => `
+          <div class="loan-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>${escapeHtml(loan.lender)}</strong>
+              <span style="color:var(--accent-rose);font-weight:700;">${fmtMoney(loan.remaining)}</span>
+            </div>
+            <div class="stat-sub">Taken Day ${loan.dayTaken} • Interest: ${(loan.dailyRate * 100).toFixed(1)}%/day</div>
+            <div class="card-actions">
+              <button class="btn btn-sm btn-emerald" type="button" onclick="repaySpecificLoan('${loan.id}', 1000)">Pay $1,000</button>
+              <button class="btn btn-sm btn-primary" type="button" onclick="repaySpecificLoan('${loan.id}', ${loan.remaining})">Pay Off Full</button>
+            </div>
+          </div>`
+        )
+        .join("");
+    }
+
+    async function repaySpecificLoan(loanId, amount) {
+      const res = await dispatchAction("repay_loan", { loanId, amount });
+      if (res) renderDebtModal();
+    }
+
+    // Event Listeners
+    document.getElementById("storeSelect").addEventListener("change", (e) => {
+      dispatchAction("select_store", { storeId: e.target.value }, true);
+    });
+
+    document.getElementById("storeNameInput").addEventListener("change", (e) => {
+      const val = e.target.value.trim();
+      if (val) {
+        dispatchAction("rename_store", { storeId: gameState.activeStoreId, name: val });
+      }
+    });
+
+    document.getElementById("toggleOpenBtn").addEventListener("click", () => {
+      dispatchAction("toggle_store", { storeId: gameState.activeStoreId });
+    });
+
+    document.getElementById("nextDayBtn").addEventListener("click", () => {
+      dispatchAction("next_day", {}, true);
+    });
+
+    document.getElementById("autoDayBtn").addEventListener("click", (e) => {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        e.target.textContent = "Auto: OFF";
+        e.target.classList.remove("btn-amber");
+        showToast("Auto-day paused");
+      } else {
+        autoTimer = setInterval(() => {
+          if (!isBusy) dispatchAction("next_day", {}, true);
+        }, 3200);
+        e.target.textContent = "Auto: ON";
+        e.target.classList.add("btn-amber");
+        showToast("Auto-day running every 3.2s");
+      }
+    });
+
+    document.getElementById("resetGameBtn").addEventListener("click", () => {
+      if (confirm("Start a brand-new game and overwrite your saved progress?")) {
+        dispatchAction("reset_game");
+      }
+    });
+
+    document.getElementById("runAdBtn").addEventListener("click", () => {
+      dispatchAction("run_ad", { storeId: gameState.activeStoreId });
+    });
+
+    document.getElementById("quickPay1kBtn").addEventListener("click", () => {
+      dispatchAction("repay_loan", { amount: 1000 });
+    });
+
+    document.getElementById("openDebtModalBtn").addEventListener("click", () => {
+      renderDebtModal();
+      openModal("debtModal");
+    });
+
+    document.querySelectorAll("#pricingGroup .price-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        dispatchAction("set_pricing", { storeId: gameState.activeStoreId, pricing: btn.dataset.pricing });
+      });
+    });
+
+    function openBranchModal() {
+      const cost = 10000 * (gameState?.stores?.length || 1);
+      document.getElementById("branchCostDesc").textContent =
+        `Opening a new branch costs ${fmtMoney(cost)} cash and adds a full store to your chain.`;
+      document.getElementById("newBranchNameInput").value = "";
+      openModal("branchModal");
+    }
+
+    document.getElementById("openBranchModalBtn").addEventListener("click", openBranchModal);
+    document.getElementById("openBranchModalBtn2").addEventListener("click", openBranchModal);
+
+    document.getElementById("confirmOpenBranchBtn").addEventListener("click", async () => {
+      const name = document.getElementById("newBranchNameInput").value.trim();
+      const res = await dispatchAction("open_branch", { name });
+      if (res) closeModal("branchModal");
+    });
+
+    document.getElementById("confirmLoanBtn").addEventListener("click", async () => {
+      const amount = Number(document.getElementById("loanAmountInput").value);
+      const res = await dispatchAction("take_loan", { lenderKey: selectedLenderKey, amount });
+      if (res) closeModal("loanModal");
+    });
+
+    document.getElementById("restockAllBtn").addEventListener("click", () => {
+      dispatchAction("restock_shelves", { storeId: gameState.activeStoreId, itemId: null });
+    });
+
+    window.addEventListener("resize", () => {
+      if (gameState) renderGraphs();
+    });
+
+    window.addEventListener("DOMContentLoaded", initGame);
+  </script>
+</body>
+</html>
