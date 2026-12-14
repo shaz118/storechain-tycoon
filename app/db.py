@@ -4,8 +4,12 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
-SUPABASE_SERVICE_KEY = os.environ.get("SUPABASE_SERVICE_KEY", "")
+_raw_url = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
+if _raw_url.endswith("/rest/v1"):
+    _raw_url = _raw_url[: -len("/rest/v1")]
+
+SUPABASE_URL = _raw_url
+SUPABASE_SERVICE_KEY = os.environ.get("SUPABASE_SERVICE_KEY", "").strip()
 
 
 def _headers() -> dict:
