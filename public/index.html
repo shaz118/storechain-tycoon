@@ -42,6 +42,75 @@
       overflow-x: hidden;
     }
 
+    /* AUTH SCREEN */
+    .auth-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-screen.hidden,
+    .app-shell.hidden {
+      display: none;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 430px;
+      background: linear-gradient(180deg, rgba(19, 28, 49, 0.96), rgba(14, 21, 37, 0.98));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-input);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .auth-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .auth-tab.active {
+      background: var(--bg-card);
+      color: var(--accent-cyan);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .auth-error {
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.38);
+      color: #fda4af;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      display: none;
+    }
+
+    .auth-error.show {
+      display: block;
+    }
+
     .app-shell {
       max-width: 1560px;
       margin: 0 auto;
@@ -83,6 +152,7 @@
       font-size: clamp(1rem, 1.45vw, 1.18rem);
       font-weight: 700;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
     }
@@ -99,16 +169,26 @@
       border: 1px solid rgba(34, 211, 238, 0.3);
     }
 
+    .player-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
     .brand-sub { font-size: 0.78rem; color: var(--text-secondary); }
 
     .controls-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
-    select, input {
+    select, input[type="text"], input[type="password"], input[type="number"] {
       background: var(--bg-input);
       color: var(--text-primary);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-sm);
-      padding: 7px 10px;
+      padding: 8px 10px;
       font-size: 0.84rem;
       outline: none;
     }
@@ -126,7 +206,7 @@
       background: var(--bg-card);
       color: var(--text-primary);
       border-radius: var(--radius-sm);
-      padding: 7px 12px;
+      padding: 8px 12px;
       font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
@@ -161,32 +241,15 @@
       margin-bottom: -8px;
     }
 
-    /* PART 2: GRAPHS */
-    .graphs-3 {
+    .graphs-3, .state-3, .grid-3 {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 14px;
     }
 
-    @media (max-width: 900px) { .graphs-3 { grid-template-columns: 1fr; } }
-
-    /* PART 3: CURRENT STATE VALUES */
-    .state-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
+    @media (max-width: 1080px) {
+      .graphs-3, .state-3, .grid-3 { grid-template-columns: 1fr; }
     }
-
-    @media (max-width: 960px) { .state-3 { grid-template-columns: 1fr; } }
-
-    /* PART 4 & 5 GRIDS */
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    @media (max-width: 1120px) { .grid-3 { grid-template-columns: 1fr; } }
 
     .card {
       background: linear-gradient(180deg, rgba(19, 28, 49, 0.92), rgba(14, 21, 37, 0.96));
@@ -327,7 +390,53 @@
   </style>
 </head>
 <body>
-  <div class="app-shell">
+  <!-- START AUTH SCREEN -->
+  <main class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="brand-badge">SC</div>
+        <div>
+          <h1 style="font-size:1.2rem;font-weight:800;">Storechain Tycoon</h1>
+          <p class="stat-sub">Cloud-saved retail empire • Play from any device</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tabRegisterBtn">New Player ID</button>
+        <button type="button" class="auth-tab" id="tabLoginBtn">Existing Login</button>
+      </div>
+
+      <p class="stat-sub" id="authModeDesc">
+        Choose your own unique Player ID and Password to start a fresh $0 blank-slate save in Supabase.
+      </p>
+
+      <div class="auth-error" id="authErrorBox"></div>
+
+      <form id="authForm" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="form-group">
+          <label class="form-label" for="authPlayerIdInput">Player ID (3–24 chars: letters, numbers, _ or -)</label>
+          <input id="authPlayerIdInput" type="text" minlength="3" maxlength="24" required placeholder="e.g., shaz_tycoon" autocomplete="username" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="authPasswordInput">Password</label>
+          <input id="authPasswordInput" type="password" minlength="4" maxlength="64" required placeholder="Enter password..." autocomplete="current-password" />
+        </div>
+
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.78rem;color:var(--text-secondary);cursor:pointer;">
+          <input id="rememberMeCheck" type="checkbox" checked />
+          Remember login on this device
+        </label>
+
+        <button type="submit" class="btn btn-primary" id="authSubmitBtn" style="width:100%;padding:10px;">
+          Create Account &amp; Start Game
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- GAME DASHBOARD -->
+  <div class="app-shell hidden" id="appShell">
     <!-- PART 1: TOPBAR -->
     <div class="section-label">Part 1 • Command Topbar</div>
     <header class="topbar">
@@ -337,6 +446,7 @@
           <div class="brand-title">
             <span>Storechain Tycoon</span>
             <span class="day-pill" id="dayBadge">Day 1</span>
+            <span class="player-pill" id="playerBadge">ID: —</span>
           </div>
           <div class="brand-sub" id="ownedStoresListText">Owned Stores: None</div>
         </div>
@@ -348,6 +458,7 @@
         <button id="toggleOpenBtn" class="btn btn-sm" type="button" disabled>OPEN/CLOSE</button>
         <button id="nextDayBtn" class="btn btn-primary" type="button">End Day ▶</button>
         <button id="resetGameBtn" class="btn btn-sm btn-rose" type="button">Reset</button>
+        <button id="logoutBtn" class="btn btn-sm" type="button">Logout</button>
       </div>
 
       <div class="kpi-mini-strip">
@@ -362,7 +473,7 @@
       </div>
     </header>
 
-    <!-- PART 2: GRAPHS (DAILY REVENUE, DAILY PROFIT, CASH IN HAND) -->
+    <!-- PART 2: GRAPHS -->
     <div class="section-label">Part 2 • Performance Graphs</div>
     <section class="graphs-3">
       <article class="card">
@@ -402,7 +513,7 @@
       </article>
     </section>
 
-    <!-- PART 3: CURRENT STATE VALUES (CASH IN HAND TODAY, DEBT REMAINING, STORE PRICING) -->
+    <!-- PART 3: CURRENT STATE VALUES -->
     <div class="section-label">Part 3 • Current State</div>
     <section class="state-3">
       <article class="card">
@@ -440,17 +551,16 @@
       </article>
     </section>
 
-    <!-- PART 4: EXPANSION (BUY NEW STORE, MONEY LENDERS, STORE ITEMS: SPACE / AISLE / SHELF) -->
+    <!-- PART 4: EXPANSION -->
     <div class="section-label">Part 4 • Expansion</div>
     <section class="grid-3">
-      <!-- BUY NEW STORE -->
       <article class="card">
         <div class="card-header">
           <span class="card-title">Buy New Store</span>
           <span class="card-tag" id="nextStoreTierTag">Tier 1</span>
         </div>
         <div class="metric-value" id="nextStoreCostVal" style="color: var(--accent-cyan);">$5,000.00</div>
-        <div class="stat-sub" id="nextStorePresetHint">Comes with 2 preset Space units (1 Space = max 2 Aisles, 1 Aisle = max 2 Shelves, 50 items/shelf).</div>
+        <div class="stat-sub" id="nextStorePresetHint">Includes 2 preset Space units.</div>
         <div class="form-group">
           <input id="newStoreNameInput" type="text" placeholder="Optional store name..." maxlength="32" />
         </div>
@@ -459,7 +569,6 @@
         </div>
       </article>
 
-      <!-- MONEY LENDERS -->
       <article class="card">
         <div class="card-header">
           <span class="card-title">Money Lenders</span>
@@ -468,7 +577,6 @@
         <div id="lendersList" style="display:flex;flex-direction:column;gap:8px;"></div>
       </article>
 
-      <!-- STORE ITEMS (SPACE, AISLE, SHELF) -->
       <article class="card">
         <div class="card-header">
           <span class="card-title">Store Structure Items</span>
@@ -503,10 +611,9 @@
       </article>
     </section>
 
-    <!-- PART 5: INVENTORY (WHOLESALE MARKET, BACKROOM STORAGE, ON-SHELF / RACK DRILL-DOWN) -->
+    <!-- PART 5: INVENTORY -->
     <div class="section-label">Part 5 • Inventory &amp; Store Layout</div>
     <section class="grid-3">
-      <!-- WHOLESALE MARKET -->
       <article class="card">
         <div class="card-header">
           <span class="card-title">Wholesale Market</span>
@@ -530,7 +637,6 @@
         </div>
       </article>
 
-      <!-- BACKROOM STORAGE -->
       <article class="card">
         <div class="card-header">
           <span class="card-title">Backroom Storage</span>
@@ -552,7 +658,6 @@
         <div class="event-feed" id="eventFeed"></div>
       </article>
 
-      <!-- ON-SHELF / RACK DRILL-DOWN -->
       <article class="card">
         <div class="card-header">
           <span class="card-title">On-Shelf / Rack Overview</span>
@@ -610,12 +715,10 @@
 
   <script>
     const SHELF_CAP = 50;
-    let playerId = localStorage.getItem("storechain_player_id");
-    if (!playerId) {
-      playerId = "player_" + (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2, 12));
-      localStorage.setItem("storechain_player_id", playerId);
-    }
+    const SESSION_KEY = "storechain_auth_session";
 
+    let authMode = "register"; // "register" | "login"
+    let sessionCreds = null;   // { player_id, password }
     let gameState = null;
     let catalogData = null;
     let lastStoreId = null;
@@ -651,17 +754,135 @@
     function openModal(id) { document.getElementById(id).classList.add("open"); }
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById("tabRegisterBtn").classList.toggle("active", mode === "register");
+      document.getElementById("tabLoginBtn").classList.toggle("active", mode === "login");
+      document.getElementById("authErrorBox").classList.remove("show");
+
+      if (mode === "register") {
+        document.getElementById("authModeDesc").textContent =
+          "Choose your own unique Player ID and Password to start a fresh $0 blank-slate save in Supabase.";
+        document.getElementById("authSubmitBtn").textContent = "Create Account & Start Game";
+      } else {
+        document.getElementById("authModeDesc").textContent =
+          "Enter your existing Player ID and Password to load your saved stores, cash, and inventory.";
+        document.getElementById("authSubmitBtn").textContent = "Log In & Load Game";
+      }
+    }
+
+    function showAuthError(msg) {
+      const box = document.getElementById("authErrorBox");
+      box.textContent = msg;
+      box.classList.add("show");
+    }
+
+    function enterGame(payload, remember) {
+      gameState = payload.state;
+      catalogData = payload.catalog;
+      document.getElementById("playerBadge").textContent = `ID: ${sessionCreds.player_id}`;
+
+      const serialized = JSON.stringify(sessionCreds);
+      sessionStorage.setItem(SESSION_KEY, serialized);
+      if (remember) {
+        localStorage.setItem(SESSION_KEY, serialized);
+      } else {
+        localStorage.removeItem(SESSION_KEY);
+      }
+
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
+      renderAll(payload.summary);
+    }
+
+    function logoutUser() {
+      sessionCreds = null;
+      gameState = null;
+      sessionStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(SESSION_KEY);
+      document.getElementById("authPasswordInput").value = "";
+      document.getElementById("appShell").classList.add("hidden");
+      document.getElementById("authScreen").classList.remove("hidden");
+      setAuthMode("login");
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const player_id = document.getElementById("authPlayerIdInput").value.trim();
+      const password = document.getElementById("authPasswordInput").value;
+      const remember = document.getElementById("rememberMeCheck").checked;
+      const submitBtn = document.getElementById("authSubmitBtn");
+
+      document.getElementById("authErrorBox").classList.remove("show");
+      submitBtn.disabled = true;
+
+      const endpoint = authMode === "register" ? "/api/auth/register" : "/api/auth/login";
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ player_id, password }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showAuthError(data.detail || "Authentication failed");
+          return;
+        }
+        sessionCreds = { player_id: data.player_id, password };
+        enterGame(data, remember);
+        showToast(authMode === "register" ? "Account created!" : "Welcome back!", "success");
+      } catch (err) {
+        showAuthError("Network error reaching authentication server.");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    }
+
+    async function tryAutoRestoreSession() {
+      const raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY);
+      if (!raw) return;
+      try {
+        const creds = JSON.parse(raw);
+        if (!creds?.player_id || !creds?.password) return;
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(creds),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          sessionStorage.removeItem(SESSION_KEY);
+          localStorage.removeItem(SESSION_KEY);
+          return;
+        }
+        sessionCreds = creds;
+        enterGame(data, Boolean(localStorage.getItem(SESSION_KEY)));
+      } catch (e) {
+        // Stay on auth screen if restore fails
+      }
+    }
+
     async function dispatchAction(action, payload = {}, silent = false) {
-      if (isBusy) return null;
+      if (isBusy || !sessionCreds) return null;
       isBusy = true;
       try {
         const res = await fetch("/api/action", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ player_id: playerId, action, payload }),
+          body: JSON.stringify({
+            player_id: sessionCreds.player_id,
+            password: sessionCreds.password,
+            action,
+            payload,
+          }),
         });
         const data = await res.json();
         if (!res.ok) {
+          if (res.status === 401) {
+            logoutUser();
+            showAuthError(data.detail || "Session expired. Please log in.");
+            return null;
+          }
           showToast(data.detail || "Action failed", "error");
           return null;
         }
@@ -669,7 +890,7 @@
         if (data.catalog) catalogData = data.catalog;
         renderAll(data.summary);
         if (!silent && action !== "next_day" && action !== "select_store") {
-          showToast("Saved to Supabase", "success");
+          showToast("Saved", "success");
         }
         return data;
       } catch (e) {
@@ -677,22 +898,6 @@
         return null;
       } finally {
         isBusy = false;
-      }
-    }
-
-    async function initGame() {
-      try {
-        const res = await fetch(`/api/state/${encodeURIComponent(playerId)}`);
-        const data = await res.json();
-        if (!res.ok) {
-          showToast(data.detail || "Failed to load state", "error");
-          return;
-        }
-        gameState = data.state;
-        catalogData = data.catalog;
-        renderAll(data.summary);
-      } catch (e) {
-        showToast("Failed to reach /api/state", "error");
       }
     }
 
@@ -1006,7 +1211,6 @@
 
       const header = `<div class="drill-header"><div class="breadcrumb-trail">${crumbs}</div>${backCmd ? `<button type="button" class="btn btn-sm" onclick="${backCmd}">← Back</button>` : ""}</div>`;
 
-      // Level 3: Single Shelf (50-item capacity)
       if (drillView.spaceIndex !== null && drillView.aisleIndex !== null && drillView.shelfIndex !== null) {
         const shelf = spaces[drillView.spaceIndex].aisles[drillView.aisleIndex].shelves[drillView.shelfIndex];
         const used = Math.min(SHELF_CAP, shelfUsed(shelf));
@@ -1033,7 +1237,6 @@
         return;
       }
 
-      // Level 2: Single Aisle (up to 2 Shelves)
       if (drillView.spaceIndex !== null && drillView.aisleIndex !== null) {
         const aisle = spaces[drillView.spaceIndex].aisles[drillView.aisleIndex];
         const cards = (aisle.shelves || []).map((sh, idx) => {
@@ -1053,7 +1256,6 @@
         return;
       }
 
-      // Level 1: Single Space (up to 2 Aisles)
       if (drillView.spaceIndex !== null) {
         const space = spaces[drillView.spaceIndex];
         const cards = (space.aisles || []).map((al, idx) => {
@@ -1072,7 +1274,6 @@
         return;
       }
 
-      // Level 0: Whole Store (1 div per Space)
       const cards = spaces.map((sp, idx) => {
         let used = 0, cap = 0, shelvesCnt = 0;
         sp.aisles.forEach((al) => al.shelves.forEach((sh) => {
@@ -1174,7 +1375,13 @@
       if (store) dispatchAction("buy_wholesale", { storeId: store.id, itemId, qty });
     }
 
-    // Event bindings
+    // Auth listeners
+    document.getElementById("tabRegisterBtn").addEventListener("click", () => setAuthMode("register"));
+    document.getElementById("tabLoginBtn").addEventListener("click", () => setAuthMode("login"));
+    document.getElementById("authForm").addEventListener("submit", handleAuthSubmit);
+    document.getElementById("logoutBtn").addEventListener("click", logoutUser);
+
+    // Game listeners
     document.getElementById("storeSelect").addEventListener("change", (e) => {
       if (e.target.value) dispatchAction("select_store", { storeId: e.target.value }, true);
     });
@@ -1188,7 +1395,7 @@
     });
     document.getElementById("nextDayBtn").addEventListener("click", () => dispatchAction("next_day", {}, true));
     document.getElementById("resetGameBtn").addEventListener("click", () => {
-      if (confirm("Reset game back to $0 cash and 0 stores?")) dispatchAction("reset_game");
+      if (confirm("Reset your account's game back to $0 cash and 0 stores?")) dispatchAction("reset_game");
     });
     document.getElementById("quickPay1kBtn").addEventListener("click", () => dispatchAction("repay_loan", { amount: 1000 }));
     document.getElementById("openDebtModalBtn").addEventListener("click", () => { renderLoansModal(); openModal("debtModal"); });
@@ -1250,7 +1457,7 @@
     });
 
     window.addEventListener("resize", () => { if (gameState) renderGraphs(); });
-    window.addEventListener("DOMContentLoaded", initGame);
+    window.addEventListener("DOMContentLoaded", tryAutoRestoreSession);
   </script>
 </body>
 </html>
