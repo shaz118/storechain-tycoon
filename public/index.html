@@ -3,7 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Storechain Tycoon</title>
+  <title>Storechain Tycoon — Retail &amp; Supply Chain Strategy Game</title>
+  <meta
+    name="description"
+    content="Build a multi-store retail empire from a $0 blank slate. Manage loans, spot multi-day product demand waves, buy wholesale stock, and arrange 50-slot shelves."
+  />
+  <meta property="og:title" content="Storechain Tycoon — Retail &amp; Supply Chain Strategy Game" />
+  <meta
+    property="og:description"
+    content="Start from $0, take loans, read product demand patterns, expand store spaces and shelves, and grow your net worth."
+  />
+  <meta property="og:type" content="website" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Storechain Tycoon",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Web",
+      "description": "Browser retail tycoon game featuring store expansion, loans, shelf inventory, and day-by-day product demand patterns."
+    }
+  </script>
   <style>
     :root {
       --bg-base: #070b14;
@@ -43,11 +63,13 @@
     }
 
     /* AUTH SCREEN */
-    .auth-screen {
+.auth-screen {
       min-height: 100vh;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 18px;
       padding: 20px;
     }
 
@@ -460,9 +482,9 @@
     .toast.error { border-left-color: var(--accent-rose); }
     .toast.success { border-left-color: var(--accent-emerald); }
   </style>
-<script defer src="/_vercel/insights/script.js"></script>
+  <script defer src="/_vercel/insights/script.js"></script>
 </head>
-<body>
+  <body>
   <!-- START AUTH SCREEN -->
   <main class="auth-screen" id="authScreen">
     <div class="auth-card">
@@ -506,6 +528,19 @@
         </button>
       </form>
     </div>
+    <section aria-label="How to Play Storechain Tycoon" style="width:100%;max-width:430px;background:rgba(14,21,37,0.88);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);padding:18px 20px;display:flex;flex-direction:column;gap:8px;">
+      <h2 style="font-size:0.95rem;font-weight:700;color:var(--accent-cyan);">How to Play Storechain Tycoon</h2>
+      <p class="stat-sub">
+        <strong>1. Fund &amp; Open:</strong> Every player starts at $0. Borrow from a money lender to fund your first store, then set pricing to Budget, Standard, or Premium.
+      </p>
+      <p class="stat-sub">
+        <strong>2. Spot Demand Waves:</strong> Each product follows a recurring multi-day demand cycle. Hover over sparklines in the Wholesale Market to spot rising and cooling waves before buying stock.
+      </p>
+      <p class="stat-sub">
+        <strong>3. Expand &amp; Settle Days:</strong> Add Spaces, Aisles, and 50-slot Shelves, move backroom stock onto shelves, and click <strong>End Day</strong> to earn revenue while paying daily overhead and loan interest.
+      </p>
+    </section>
+  </main>
   </main>
 
   <!-- GAME DASHBOARD -->
