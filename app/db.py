@@ -14,9 +14,7 @@ SUPABASE_SERVICE_KEY = os.environ.get("SUPABASE_SERVICE_KEY", "").strip()
 
 def _headers() -> dict:
     if not SUPABASE_URL or not SUPABASE_SERVICE_KEY:
-        raise RuntimeError(
-            "Missing SUPABASE_URL or SUPABASE_SERVICE_KEY environment variables."
-        )
+        raise RuntimeError("Missing SUPABASE_URL or SUPABASE_SERVICE_KEY environment variables.")
     return {
         "apikey": SUPABASE_SERVICE_KEY,
         "Authorization": f"Bearer {SUPABASE_SERVICE_KEY}",
@@ -25,8 +23,40 @@ def _headers() -> dict:
     }
 
 
-def load_player_state(player_id: str) -> dict | None:
-    url = f"{SUPABASE_URL}/rest/v1/game_saves"
+def load_game_catalog() -> dict:
+    """Part 1: Fetch lenders, wholesale items, and store tiers from Supabase."""
+    with httpx.Client(timeout=10.0) as client:
+        lenders_r = client.get(
+            f"{SUPABASE_URL}/rest/v1/game_lenders",
+            headers=_headers(),
+            params={"select": "*", "order": "sort_order.asc"},
+        )
+        lenders_r.raise_for_status()
+
+        items_r = client.get(
+            f"{SUPABASE_URL}/rest/v1/game_items",
+            headers=_headers(),
+            params={"select": "*", "order": "sort_order.asc"},
+        )
+        items_r.raise_for_status()
+
+        tiers_r = client.get(
+            f"{SUPABASE_URL}/rest/v1/game_store_tiers",
+            headers=_headers(),
+            params={"select": "*", "order": "tier_index.asc"},
+        )
+        tiers_r.raise_for_status()
+
+    return {
+        "lenders": lenders_r.json(),
+        "items": items_r.json(),
+        "store_tiers": tiers_r.json(),
+    }
+
+
+def load_player_save(player_id: str) -> dict | None:
+    """Part 2: Fetch saved player state JSONB."""
+    url = f"{SUPABASE_URL}/rest/v1/player_saves"
     params = {"player_id": f"eq.{player_id}", "select": "state", "limit": "1"}
     with httpx.Client(timeout=10.0) as client:
         resp = client.get(url, headers=_headers(), params=params)
@@ -37,10 +67,17 @@ def load_player_state(player_id: str) -> dict | None:
         return None
 
 
-def save_player_state(player_id: str, state: dict) -> dict:
-    url = f"{SUPABASE_URL}/rest/v1/game_saves"
+def save_player_save(player_id: str, state: dict) -> dict:
+    """Part 2: Upsert player state JSONB + indexed top-level columns."""
+    url = f"{SUPABASE_URL}/rest/v1/player_saves"
     params = {"on_conflict": "player_id"}
-    payload = {"player_id": player_id, "state": state}
+    payload = {
+        "player_id": player_id,
+        "cash": float(state.get("cash", 0.0)),
+        "reputation": int(state.get("reputation", 50)),
+        "current_day": int(state.get("day", 1)),
+        "state": state,
+    }
     with httpx.Client(timeout=10.0) as client:
         resp = client.post(url, headers=_headers(), params=params, json=payload)
         resp.raise_for_status()
