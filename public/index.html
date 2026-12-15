@@ -107,9 +107,7 @@
       display: none;
     }
 
-    .auth-error.show {
-      display: block;
-    }
+    .auth-error.show { display: block; }
 
     .app-shell {
       max-width: 1560px;
@@ -275,8 +273,51 @@
     .delta-down { background: rgba(244, 63, 94, 0.15); color: #fb7185; }
     .delta-flat { background: rgba(148, 163, 184, 0.14); color: var(--text-secondary); }
 
-    .chart-wrap { position: relative; width: 100%; height: 84px; margin-top: auto; }
-    .chart-wrap canvas { width: 100%; height: 100%; display: block; }
+    /* INTERACTIVE GRAPH WRAPPER + TOOLTIP */
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 92px;
+      margin-top: auto;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .chart-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      top: 4px;
+      transform: translateX(-50%);
+      pointer-events: none;
+      background: rgba(7, 11, 20, 0.94);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 0.71rem;
+      line-height: 1.25;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transition: opacity 110ms ease;
+      z-index: 12;
+    }
+
+    .chart-tooltip.visible {
+      opacity: 1;
+    }
+
+    .chart-axis-footer {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.67rem;
+      color: var(--text-muted);
+      margin-top: -4px;
+    }
 
     .stat-sub { font-size: 0.78rem; color: var(--text-secondary); }
     .card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
@@ -474,7 +515,7 @@
     </header>
 
     <!-- PART 2: GRAPHS -->
-    <div class="section-label">Part 2 • Performance Graphs</div>
+    <div class="section-label">Part 2 • Performance Graphs (Hover / Scrub Across Days)</div>
     <section class="graphs-3">
       <article class="card">
         <div class="card-header">
@@ -485,7 +526,14 @@
           <span class="metric-value" id="gRevVal">$0</span>
           <span class="delta-badge delta-flat" id="gRevDelta">0.0%</span>
         </div>
-        <div class="chart-wrap"><canvas id="chartRevenue"></canvas></div>
+        <div class="chart-wrap" id="wrapRevenue">
+          <canvas id="chartRevenue"></canvas>
+          <div class="chart-tooltip" id="tipRevenue"></div>
+        </div>
+        <div class="chart-axis-footer">
+          <span id="axisRevStart">Day 1</span>
+          <span id="axisRevEnd">Day 1</span>
+        </div>
       </article>
 
       <article class="card">
@@ -497,7 +545,14 @@
           <span class="metric-value" id="gProfitVal">$0</span>
           <span class="delta-badge delta-flat" id="gProfitDelta">0.0%</span>
         </div>
-        <div class="chart-wrap"><canvas id="chartProfit"></canvas></div>
+        <div class="chart-wrap" id="wrapProfit">
+          <canvas id="chartProfit"></canvas>
+          <div class="chart-tooltip" id="tipProfit"></div>
+        </div>
+        <div class="chart-axis-footer">
+          <span id="axisProfitStart">Day 1</span>
+          <span id="axisProfitEnd">Day 1</span>
+        </div>
       </article>
 
       <article class="card">
@@ -509,7 +564,14 @@
           <span class="metric-value" id="gCashVal">$0</span>
           <span class="delta-badge delta-flat" id="gCashDelta">0.0%</span>
         </div>
-        <div class="chart-wrap"><canvas id="chartCash"></canvas></div>
+        <div class="chart-wrap" id="wrapCash">
+          <canvas id="chartCash"></canvas>
+          <div class="chart-tooltip" id="tipCash"></div>
+        </div>
+        <div class="chart-axis-footer">
+          <span id="axisCashStart">Day 1</span>
+          <span id="axisCashEnd">Day 1</span>
+        </div>
       </article>
     </section>
 
@@ -673,8 +735,9 @@
             Navigate into a Space › Aisle › Shelf above to restock it directly.
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-            <select id="placeItemSel" style="flex:1;min-width:125px;padding:4px 7px;font-size:0.74rem;"></select>
-            <input id="placeQtyInput" type="number" min="1" max="50" value="10" style="width:68px;padding:4px 7px;font-size:0.74rem;" />
+            <select id="placeItemSel" style="flex:1;min-width:120px;padding:4px 7px;font-size:0.74rem;"></select>
+            <input id="placeQtyInput" type="number" min="1" max="50" value="10" style="width:62px;padding:4px 7px;font-size:0.74rem;" />
+            <button id="fillMaxShelfBtn" class="btn btn-sm" type="button" disabled>Max</button>
             <button id="placeOnShelfBtn" class="btn btn-sm btn-primary" type="button" disabled>Stock Shelf</button>
           </div>
         </div>
@@ -718,14 +781,17 @@
     const SHELF_CAP = 50;
     const SESSION_KEY = "storechain_auth_session";
 
-    let authMode = "register"; // "register" | "login"
-    let sessionCreds = null;   // { player_id, password }
+    let authMode = "register";
+    let sessionCreds = null;
     let gameState = null;
     let catalogData = null;
     let lastStoreId = null;
     let selectedLenderId = null;
     let drillView = { spaceIndex: null, aisleIndex: null, shelfIndex: null };
     let isBusy = false;
+
+    // Stores chart geometry & hover index per chart id
+    const chartMeta = {};
 
     function fmtMoney(n) {
       const val = Number(n || 0);
@@ -999,15 +1065,44 @@
     function renderGraphs() {
       const h = gameState.history || {};
       const specs = [
-        { cid: "chartRevenue", vid: "gRevVal", did: "gRevDelta", arr: h.revenue || [0], color: "#22d3ee" },
-        { cid: "chartProfit", vid: "gProfitVal", did: "gProfitDelta", arr: h.profit || [0], color: "#10b981" },
-        { cid: "chartCash", vid: "gCashVal", did: "gCashDelta", arr: h.cash || [0], color: "#3b82f6" },
+        {
+          cid: "chartRevenue",
+          tipId: "tipRevenue",
+          vid: "gRevVal",
+          did: "gRevDelta",
+          startId: "axisRevStart",
+          endId: "axisRevEnd",
+          arr: h.revenue || [0],
+          color: "#22d3ee",
+        },
+        {
+          cid: "chartProfit",
+          tipId: "tipProfit",
+          vid: "gProfitVal",
+          did: "gProfitDelta",
+          startId: "axisProfitStart",
+          endId: "axisProfitEnd",
+          arr: h.profit || [0],
+          color: "#10b981",
+        },
+        {
+          cid: "chartCash",
+          tipId: "tipCash",
+          vid: "gCashVal",
+          did: "gCashDelta",
+          startId: "axisCashStart",
+          endId: "axisCashEnd",
+          arr: h.cash || [0],
+          color: "#3b82f6",
+        },
       ];
+
       for (const sp of specs) {
         const arr = sp.arr.length ? sp.arr : [0];
-        const cur = arr[arr.length - 1];
-        const prev = arr.length > 1 ? arr[arr.length - 2] : cur;
+        const cur = Number(arr[arr.length - 1] || 0);
+        const prev = arr.length > 1 ? Number(arr[arr.length - 2] || 0) : cur;
         document.getElementById(sp.vid).textContent = "$" + fmtCompact(cur);
+
         const badge = document.getElementById(sp.did);
         if (!prev) {
           badge.textContent = "0.0%";
@@ -1017,17 +1112,23 @@
           badge.textContent = `${pct > 0 ? "+" : ""}${pct.toFixed(1)}%`;
           badge.className = `delta-badge ${pct > 0.05 ? "delta-up" : pct < -0.05 ? "delta-down" : "delta-flat"}`;
         }
-        drawLineCanvas(sp.cid, arr, sp.color);
+
+        const startDay = Math.max(1, Number(gameState.day || 1) - (arr.length - 1));
+        const endDay = startDay + arr.length - 1;
+        document.getElementById(sp.startId).textContent = `Day ${startDay}`;
+        document.getElementById(sp.endId).textContent = `Day ${endDay}`;
+
+        drawLineCanvas(sp.cid, arr, sp.color, startDay, chartMeta[sp.cid]?.hoverIdx ?? null);
       }
     }
 
-    function drawLineCanvas(id, values, color) {
+    function drawLineCanvas(id, values, color, startDay = 1, hoverIdx = null) {
       const canvas = document.getElementById(id);
       if (!canvas) return;
       const dpr = window.devicePixelRatio || 1;
       const rect = canvas.getBoundingClientRect();
       const w = Math.max(120, rect.width || canvas.parentElement.clientWidth || 240);
-      const h = Math.max(54, rect.height || 84);
+      const h = Math.max(58, rect.height || 92);
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
@@ -1037,29 +1138,123 @@
       ctx.scale(dpr, dpr);
       ctx.clearRect(0, 0, w, h);
 
-      const padX = 6, padY = 8;
+      const padX = 10, padY = 12;
       const plotW = Math.max(10, w - padX * 2);
       const plotH = Math.max(10, h - padY * 2);
-      const minV = Math.min(...values);
-      const maxV = Math.max(...values);
+      const nums = values.map((v) => Number(v || 0));
+      const minV = Math.min(...nums);
+      const maxV = Math.max(...nums);
       const span = maxV - minV === 0 ? Math.max(1, Math.abs(maxV) * 0.2) : maxV - minV;
       const normY = (v) => padY + plotH - ((v - minV) / span) * plotH;
 
-      const stepX = values.length > 1 ? plotW / (values.length - 1) : 0;
-      const pts = values.map((v, i) => ({ x: padX + (values.length > 1 ? i * stepX : plotW / 2), y: normY(v) }));
+      const stepX = nums.length > 1 ? plotW / (nums.length - 1) : 0;
+      const pts = nums.map((v, i) => ({
+        x: padX + (nums.length > 1 ? i * stepX : plotW / 2),
+        y: normY(v),
+        val: v,
+        day: startDay + i,
+      }));
 
+      chartMeta[id] = {
+        pts,
+        color,
+        startDay,
+        hoverIdx: hoverIdx !== null && hoverIdx >= 0 && hoverIdx < pts.length ? hoverIdx : null,
+      };
+
+      // Subtle baseline
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padX, h - padY);
+      ctx.lineTo(w - padX, h - padY);
+      ctx.stroke();
+
+      // Hover vertical guide line
+      const activeIdx = chartMeta[id].hoverIdx;
+      if (activeIdx !== null) {
+        const hp = pts[activeIdx];
+        ctx.strokeStyle = "rgba(241, 245, 249, 0.35)";
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(hp.x, 4);
+        ctx.lineTo(hp.x, h - 4);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Main line
       ctx.strokeStyle = color;
       ctx.lineWidth = 2.2;
       ctx.beginPath();
       pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
       ctx.stroke();
 
-      const last = pts[pts.length - 1];
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.arc(last.x, last.y, 3.5, 0, Math.PI * 2);
-      ctx.fill();
+      // Data points
+      pts.forEach((p, i) => {
+        const isHovered = i === activeIdx;
+        const isLast = i === pts.length - 1;
+        if (isHovered || isLast || pts.length <= 10) {
+          ctx.fillStyle = isHovered ? "#ffffff" : color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, isHovered ? 4.8 : isLast ? 3.5 : 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
       ctx.restore();
+    }
+
+    function bindChartHover(wrapId, canvasId, tipId) {
+      const wrap = document.getElementById(wrapId);
+      const tip = document.getElementById(tipId);
+      if (!wrap || !tip) return;
+
+      const updateAtClientX = (clientX) => {
+        const meta = chartMeta[canvasId];
+        if (!meta || !meta.pts?.length) return;
+        const rect = wrap.getBoundingClientRect();
+        const relX = Math.max(0, Math.min(rect.width, clientX - rect.left));
+
+        let nearestIdx = 0;
+        let bestDist = Infinity;
+        meta.pts.forEach((p, idx) => {
+          const d = Math.abs(p.x - relX);
+          if (d < bestDist) {
+            bestDist = d;
+            nearestIdx = idx;
+          }
+        });
+
+        meta.hoverIdx = nearestIdx;
+        const pt = meta.pts[nearestIdx];
+        const values = meta.pts.map((p) => p.val);
+        drawLineCanvas(canvasId, values, meta.color, meta.startDay, nearestIdx);
+
+        tip.innerHTML = `<strong style="color:${meta.color};">Day ${pt.day}</strong>: <span>${fmtMoney(pt.val)}</span>`;
+        const clampedLeft = Math.max(46, Math.min(rect.width - 46, pt.x));
+        tip.style.left = `${clampedLeft}px`;
+        tip.classList.add("visible");
+      };
+
+      const clearHover = () => {
+        const meta = chartMeta[canvasId];
+        if (!meta) return;
+        meta.hoverIdx = null;
+        tip.classList.remove("visible");
+        const values = meta.pts.map((p) => p.val);
+        drawLineCanvas(canvasId, values, meta.color, meta.startDay, null);
+      };
+
+      wrap.addEventListener("mousemove", (e) => updateAtClientX(e.clientX));
+      wrap.addEventListener("mouseleave", clearHover);
+      wrap.addEventListener("touchstart", (e) => {
+        if (e.touches.length) updateAtClientX(e.touches[0].clientX);
+      }, { passive: true });
+      wrap.addEventListener("touchmove", (e) => {
+        if (e.touches.length) updateAtClientX(e.touches[0].clientX);
+      }, { passive: true });
+      wrap.addEventListener("touchend", clearHover);
     }
 
     function renderCurrentState(store) {
@@ -1318,8 +1513,17 @@
       box.innerHTML = `${header}<div class="drill-grid-2">${cards}</div>`;
     }
 
+    function getMaxStockableForSelection(store, ctx) {
+      if (!store || !ctx || ctx.free <= 0) return 0;
+      const itemId = document.getElementById("placeItemSel").value;
+      const brItem = (store.backroom || []).find((b) => b.id === itemId);
+      const brQty = Number(brItem?.qty || 0);
+      return Math.max(0, Math.min(ctx.free, brQty));
+    }
+
     function renderShelfPlacementControls(store) {
       const btn = document.getElementById("placeOnShelfBtn");
+      const maxBtn = document.getElementById("fillMaxShelfBtn");
       const tag = document.getElementById("activeShelfTargetTag");
       const hint = document.getElementById("activeShelfHint");
       const pIt = document.getElementById("placeItemSel");
@@ -1343,6 +1547,7 @@
           : "Buy a store first to manage shelf stock.";
         pIt.disabled = true;
         qtyInp.disabled = true;
+        maxBtn.disabled = true;
         btn.disabled = true;
         return;
       }
@@ -1352,13 +1557,16 @@
         ? `Target: ${ctx.label}`
         : `Target: ${ctx.label} is already full (${SHELF_CAP}/${SHELF_CAP}).`;
 
+      const maxPossible = getMaxStockableForSelection(store, ctx);
       pIt.disabled = !stockedBr.length || ctx.free <= 0;
       qtyInp.disabled = !stockedBr.length || ctx.free <= 0;
-      if (ctx.free > 0) {
-        qtyInp.max = String(ctx.free);
-        if (Number(qtyInp.value) > ctx.free) qtyInp.value = String(ctx.free);
+      maxBtn.disabled = maxPossible <= 0;
+      btn.disabled = maxPossible <= 0;
+
+      if (maxPossible > 0) {
+        qtyInp.max = String(maxPossible);
+        if (Number(qtyInp.value) > maxPossible) qtyInp.value = String(maxPossible);
       }
-      btn.disabled = !stockedBr.length || ctx.free <= 0;
     }
 
     function drillTo(spaceIndex, aisleIndex, shelfIndex) {
@@ -1414,6 +1622,11 @@
       if (store) dispatchAction("buy_wholesale", { storeId: store.id, itemId, qty });
     }
 
+    // Bind chart hover & touch scrubbing
+    bindChartHover("wrapRevenue", "chartRevenue", "tipRevenue");
+    bindChartHover("wrapProfit", "chartProfit", "tipProfit");
+    bindChartHover("wrapCash", "chartCash", "tipCash");
+
     // Auth listeners
     document.getElementById("tabRegisterBtn").addEventListener("click", () => setAuthMode("register"));
     document.getElementById("tabLoginBtn").addEventListener("click", () => setAuthMode("login"));
@@ -1427,6 +1640,12 @@
     document.getElementById("storeNameInput").addEventListener("change", (e) => {
       const store = getActiveStore();
       if (store && e.target.value.trim()) dispatchAction("rename_store", { storeId: store.id, name: e.target.value.trim() });
+    });
+    document.getElementById("storeNameInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        e.target.blur();
+      }
     });
     document.getElementById("toggleOpenBtn").addEventListener("click", () => {
       const store = getActiveStore();
@@ -1479,6 +1698,16 @@
     });
 
     document.getElementById("wholesaleQtySelect").addEventListener("change", () => renderInventoryAndRack(getActiveStore()));
+    document.getElementById("placeItemSel").addEventListener("change", () => renderShelfPlacementControls(getActiveStore()));
+
+    document.getElementById("fillMaxShelfBtn").addEventListener("click", () => {
+      const store = getActiveStore();
+      const ctx = getActiveShelfContext(store);
+      const maxVal = getMaxStockableForSelection(store, ctx);
+      if (maxVal > 0) {
+        document.getElementById("placeQtyInput").value = String(maxVal);
+      }
+    });
 
     document.getElementById("placeOnShelfBtn").addEventListener("click", () => {
       const store = getActiveStore();
