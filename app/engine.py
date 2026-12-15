@@ -1,5 +1,5 @@
-
 import copy
+import math
 import random
 import uuid
 
@@ -99,6 +99,27 @@ def _get_tier_for_next_store(state: dict, catalog: dict) -> dict:
     }
 
 
+def _record_day_demand_history(state: dict, day: int, pricing: str = "standard") -> dict:
+    """Appends each product's demand multiplier for `day` into state['itemDemandHistory']."""
+    history = state.setdefault("itemDemandHistory", {})
+    market = state.get("market") or []
+
+    for item in market:
+        item_id = item.get("id")
+        if not item_id:
+            continue
+        mult = compute_product_demand_multiplier(item_id, day, pricing)
+        series = history.setdefault(item_id, [])
+        if not series or series[-1].get("day") != day:
+            series.append({"day": day, "multiplier": mult})
+        else:
+            series[-1]["multiplier"] = mult
+        if len(series) > 21:
+            history[item_id] = series[-21:]
+
+    return history
+
+
 def create_initial_state(catalog: dict | None = None) -> dict:
     cat = catalog or {}
     lenders = cat.get("lenders") or DEFAULT_LENDERS
@@ -117,7 +138,7 @@ def create_initial_state(catalog: dict | None = None) -> dict:
         for it in items
     ]
 
-    return {
+    state = {
         "day": 1,
         "cash": 0.0,
         "reputation": 50,
@@ -127,6 +148,7 @@ def create_initial_state(catalog: dict | None = None) -> dict:
         "market": market,
         "lenders": lenders,
         "storeTiers": tiers,
+        "itemDemandHistory": {},
         "lastDayReport": {
             "day": 0,
             "revenue": 0.0,
@@ -151,6 +173,8 @@ def create_initial_state(catalog: dict | None = None) -> dict:
             }
         ],
     }
+    _record_day_demand_history(state, day=1, pricing="standard")
+    return state
 
 
 def _get_store(state: dict, store_id: str | None = None) -> dict:
@@ -308,6 +332,7 @@ def apply_action(state: dict, action: str, payload: dict, catalog: dict | None =
         }
         s["stores"].append(new_store)
         s["activeStoreId"] = new_id
+        _record_day_demand_history(s, day=int(s.get("day", 1)), pricing="standard")
         if s["history"]["cash"]:
             s["history"]["cash"][-1] = s["cash"]
         s["events"].insert(0, {
@@ -318,8 +343,9 @@ def apply_action(state: dict, action: str, payload: dict, catalog: dict | None =
 
     elif action == "select_store":
         store_id = payload.get("storeId")
-        _get_store(s, store_id)
+        st = _get_store(s, store_id)
         s["activeStoreId"] = store_id
+        _record_day_demand_history(s, day=int(s.get("day", 1)), pricing=st.get("pricing", "standard"))
 
     elif action == "rename_store":
         store = _get_store(s, payload.get("storeId"))
@@ -338,6 +364,7 @@ def apply_action(state: dict, action: str, payload: dict, catalog: dict | None =
         if tier_key not in PRICING_MULTIPLIERS:
             raise ValueError("Invalid pricing tier")
         store["pricing"] = tier_key
+        _record_day_demand_history(s, day=int(s.get("day", 1)), pricing=tier_key)
 
     elif action == "buy_space":
         store = _get_store(s, payload.get("storeId"))
@@ -476,7 +503,8 @@ def _simulate_day(s: dict) -> dict:
         if not store.get("isOpen", True):
             continue
 
-        pricing_cfg = PRICING_MULTIPLIERS.get(store.get("pricing", "standard"), PRICING_MULTIPLIERS["standard"])
+        pricing_key = store.get("pricing", "standard")
+        pricing_cfg = PRICING_MULTIPLIERS.get(pricing_key, PRICING_MULTIPLIERS["standard"])
         rep_mod = 0.65 + (int(s.get("reputation", 50)) / 100.0) * 0.75
         stocked_units = _total_shelf_units_for_store(store)
         stock_factor = 0.35 + min(1.0, stocked_units / 100.0) * 0.65
@@ -493,12 +521,18 @@ def _simulate_day(s: dict) -> dict:
                         if int(q or 0) > 0:
                             shelf_refs.append((sh, item_id))
 
+        # Weight item selection by each product's deterministic day demand multiplier
+        item_weights = [
+            max(0.1, compute_product_demand_multiplier(item_id, completed_day, pricing_key))
+            for _, item_id in shelf_refs
+        ]
+
         # Simulate customer purchases from shelves
         sales_by_item: dict[str, int] = {}
         for _ in range(visitors):
             if not shelf_refs:
                 break
-            sh, item_id = random.choice(shelf_refs)
+            sh, item_id = random.choices(shelf_refs, weights=item_weights, k=1)[0]
             avail = int(sh["items"].get(item_id, 0))
             if avail > 0:
                 buy_qty = min(avail, random.randint(1, 2))
@@ -554,6 +588,10 @@ def _simulate_day(s: dict) -> dict:
         m["trend"] = round(((new_w - old_w) / old_w) * 100.0, 1)
         m["wholesale"] = new_w
 
+    active_store = next((st for st in s.get("stores", []) if st["id"] == s.get("activeStoreId")), None)
+    active_pricing = (active_store or {}).get("pricing", "standard")
+    _record_day_demand_history(s, day=int(s["day"]), pricing=active_pricing)
+
     net_worth = round(compute_total_assets(s) - compute_total_debt(s), 2)
     for key, val in [
         ("revenue", day_revenue),
@@ -568,3 +606,30 @@ def _simulate_day(s: dict) -> dict:
 
     s["events"] = s["events"][:25]
     return s
+
+
+def compute_product_demand_multiplier(item_id: str, day: int, pricing: str = "standard") -> float:
+    """
+    Deterministic multi-day seasonality + weekly cycle so players can observe
+    repeating waves across days and time wholesale inventory purchases.
+    """
+    profiles = {
+        "coffee": {"period": 6.0, "phase": 0.0, "amp": 0.45, "dow_mod": 0.12},
+        "snacks": {"period": 5.0, "phase": 1.3, "amp": 0.40, "dow_mod": 0.15},
+        "tech":   {"period": 8.0, "phase": 2.4, "amp": 0.50, "dow_mod": -0.08},
+        "drinks": {"period": 4.0, "phase": 0.7, "amp": 0.42, "dow_mod": 0.18},
+        "home":   {"period": 7.0, "phase": 3.1, "amp": 0.35, "dow_mod": 0.10},
+    }
+    cfg = profiles.get(item_id, {"period": 6.0, "phase": 0.0, "amp": 0.35, "dow_mod": 0.0})
+
+    wave = math.sin((2.0 * math.pi * day / cfg["period"]) + cfg["phase"])
+    weekly_pulse = cfg["dow_mod"] * (1.0 if day % 7 in (5, 6) else -0.35)
+
+    pricing_factor = {
+        "budget": 1.25,
+        "standard": 1.00,
+        "premium": 0.78,
+    }.get(pricing, 1.00)
+
+    raw_mult = 1.0 + (cfg["amp"] * wave) + weekly_pulse
+    return round(max(0.35, raw_mult * pricing_factor), 2)
