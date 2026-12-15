@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Storechain Tycoon — Blank-Start Command Dashboard</title>
+  <title>Storechain Tycoon</title>
   <style>
     :root {
       --bg-base: #070b14;
@@ -21,19 +21,14 @@
       --accent-emerald: #10b981;
       --accent-amber: #f59e0b;
       --accent-rose: #f43f5e;
-      --accent-violet: #a855f7;
       --radius-sm: 8px;
       --radius-md: 12px;
       --radius-lg: 16px;
       --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-      --transition: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      --transition: 170ms cubic-bezier(0.2, 0.8, 0.2, 1);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
@@ -44,7 +39,6 @@
       color: var(--text-primary);
       min-height: 100vh;
       line-height: 1.45;
-      -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
 
@@ -57,7 +51,7 @@
       gap: 16px;
     }
 
-    /* TOP COMMAND BAR */
+    /* PART 1: TOPBAR */
     .topbar {
       display: flex;
       flex-wrap: wrap;
@@ -71,11 +65,7 @@
       box-shadow: var(--shadow-card);
     }
 
-    .brand-cluster {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .brand-cluster { display: flex; align-items: center; gap: 12px; }
 
     .brand-badge {
       width: 38px;
@@ -85,13 +75,12 @@
       display: grid;
       place-items: center;
       font-weight: 800;
-      font-size: 16px;
       color: #04101d;
       flex-shrink: 0;
     }
 
     .brand-title {
-      font-size: clamp(1rem, 1.5vw, 1.2rem);
+      font-size: clamp(1rem, 1.45vw, 1.18rem);
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -110,22 +99,11 @@
       border: 1px solid rgba(34, 211, 238, 0.3);
     }
 
-    .brand-sub {
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-    }
+    .brand-sub { font-size: 0.78rem; color: var(--text-secondary); }
 
-    .store-control-cluster {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
+    .controls-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
-    .store-select,
-    .store-name-input,
-    .inline-input,
-    .qty-select {
+    select, input {
       background: var(--bg-input);
       color: var(--text-primary);
       border: 1px solid var(--border-subtle);
@@ -135,17 +113,9 @@
       outline: none;
     }
 
-    .store-select:focus,
-    .store-name-input:focus,
-    .inline-input:focus,
-    .qty-select:focus {
-      border-color: var(--accent-cyan);
-    }
+    select:focus, input:focus { border-color: var(--accent-cyan); }
 
-    .store-name-input {
-      width: clamp(130px, 15vw, 190px);
-      font-weight: 600;
-    }
+    .store-name-input { width: clamp(130px, 15vw, 185px); font-weight: 600; }
 
     .btn {
       display: inline-flex;
@@ -170,176 +140,53 @@
       transform: translateY(-1px);
     }
 
-    .btn:disabled {
-      opacity: 0.42;
-      cursor: not-allowed;
-    }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #06b6d4, #2563eb); border-color: transparent; color: #fff; }
+    .btn-emerald { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.4); color: #34d399; }
+    .btn-amber { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.4); color: #fbbf24; }
+    .btn-rose { background: rgba(244, 63, 94, 0.16); border-color: rgba(244, 63, 94, 0.42); color: #fb7185; }
+    .btn-sm { padding: 5px 9px; font-size: 0.75rem; }
 
-    .btn-primary {
-      background: linear-gradient(135deg, #06b6d4, #2563eb);
-      border-color: transparent;
-      color: #fff;
-    }
+    .kpi-mini-strip { display: flex; align-items: center; gap: 14px; }
+    .kpi-mini { display: flex; flex-direction: column; }
+    .kpi-mini-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+    .kpi-mini-val { font-size: 0.92rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-    .btn-emerald {
-      background: rgba(16, 185, 129, 0.16);
-      border-color: rgba(16, 185, 129, 0.4);
-      color: #34d399;
-    }
-
-    .btn-amber {
-      background: rgba(245, 158, 11, 0.16);
-      border-color: rgba(245, 158, 11, 0.4);
-      color: #fbbf24;
-    }
-
-    .btn-rose {
-      background: rgba(244, 63, 94, 0.16);
-      border-color: rgba(244, 63, 94, 0.42);
-      color: #fb7185;
-    }
-
-    .btn-sm {
-      padding: 5px 9px;
-      font-size: 0.75rem;
-    }
-
-    .status-toggle.is-open {
-      background: rgba(16, 185, 129, 0.16);
-      border-color: rgba(16, 185, 129, 0.45);
-      color: #34d399;
-    }
-
-    .status-toggle.is-closed {
-      background: rgba(244, 63, 94, 0.16);
-      border-color: rgba(244, 63, 94, 0.45);
-      color: #fb7185;
-    }
-
-    .kpi-mini-strip {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .kpi-mini {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .kpi-mini-label {
-      font-size: 0.68rem;
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.08em;
       color: var(--text-muted);
+      margin-bottom: -8px;
     }
 
-    .kpi-mini-val {
-      font-size: 0.92rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* STARTER GUIDE & CLOSING REPORT BANNER */
-    .banner-strip {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 14px;
-    }
-
-    .banner-box {
-      background: linear-gradient(180deg, rgba(19, 28, 49, 0.95), rgba(14, 21, 37, 0.95));
-      border: 1px solid var(--border-subtle);
-      border-left: 4px solid var(--accent-amber);
-      border-radius: var(--radius-md);
-      padding: 12px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .banner-box.profit-box {
-      border-left-color: var(--accent-emerald);
-    }
-
-    .banner-title {
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-secondary);
-    }
-
-    .ledger-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 0.78rem;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .ledger-pill {
-      background: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      padding: 3px 8px;
-      border-radius: 6px;
-      color: var(--text-secondary);
-    }
-
-    /* GRIDS */
-    .graphs-grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    @media (max-width: 1280px) {
-      .graphs-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
-    }
-
-    @media (max-width: 760px) {
-      .graphs-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    @media (max-width: 480px) {
-      .graphs-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .mid-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    @media (max-width: 1180px) {
-      .mid-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    @media (max-width: 540px) {
-      .mid-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .directory-grid {
+    /* PART 2: GRAPHS */
+    .graphs-3 {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 14px;
     }
 
-    @media (max-width: 1120px) {
-      .directory-grid {
-        grid-template-columns: 1fr;
-      }
+    @media (max-width: 900px) { .graphs-3 { grid-template-columns: 1fr; } }
+
+    /* PART 3: CURRENT STATE VALUES */
+    .state-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
     }
+
+    @media (max-width: 960px) { .state-3 { grid-template-columns: 1fr; } }
+
+    /* PART 4 & 5 GRIDS */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 1120px) { .grid-3 { grid-template-columns: 1fr; } }
 
     .card {
       background: linear-gradient(180deg, rgba(19, 28, 49, 0.92), rgba(14, 21, 37, 0.96));
@@ -353,98 +200,25 @@
       min-width: 0;
     }
 
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .card-title { font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); }
+    .card-tag { font-size: 0.68rem; padding: 2px 7px; border-radius: 6px; background: rgba(148, 163, 184, 0.12); color: var(--text-secondary); white-space: nowrap; }
 
-    .card-title {
-      font-size: 0.76rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-secondary);
-    }
+    .metric-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .metric-value { font-size: clamp(1.2rem, 1.65vw, 1.5rem); font-weight: 800; font-variant-numeric: tabular-nums; }
 
-    .card-tag {
-      font-size: 0.68rem;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: rgba(148, 163, 184, 0.12);
-      color: var(--text-secondary);
-      white-space: nowrap;
-    }
+    .delta-badge { font-size: 0.73rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+    .delta-up { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .delta-down { background: rgba(244, 63, 94, 0.15); color: #fb7185; }
+    .delta-flat { background: rgba(148, 163, 184, 0.14); color: var(--text-secondary); }
 
-    .metric-row {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .chart-wrap { position: relative; width: 100%; height: 84px; margin-top: auto; }
+    .chart-wrap canvas { width: 100%; height: 100%; display: block; }
 
-    .metric-value {
-      font-size: clamp(1.2rem, 1.65vw, 1.5rem);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      font-variant-numeric: tabular-nums;
-    }
+    .stat-sub { font-size: 0.78rem; color: var(--text-secondary); }
+    .card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
 
-    .delta-badge {
-      font-size: 0.73rem;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-
-    .delta-up {
-      background: rgba(16, 185, 129, 0.15);
-      color: #34d399;
-    }
-
-    .delta-down {
-      background: rgba(244, 63, 94, 0.15);
-      color: #fb7185;
-    }
-
-    .delta-flat {
-      background: rgba(148, 163, 184, 0.14);
-      color: var(--text-secondary);
-    }
-
-    .chart-wrap {
-      position: relative;
-      width: 100%;
-      height: 82px;
-      margin-top: auto;
-    }
-
-    .chart-wrap canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .stat-sub {
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-    }
-
-    .card-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: auto;
-    }
-
-    .pricing-group {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-
+    .pricing-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .price-pill {
       border: 1px solid var(--border-subtle);
       background: var(--bg-input);
@@ -456,269 +230,106 @@
       cursor: pointer;
       text-align: center;
     }
+    .price-pill.active { background: rgba(34, 211, 238, 0.16); border-color: var(--accent-cyan); color: var(--accent-cyan); }
 
-    .price-pill.active {
-      background: rgba(34, 211, 238, 0.16);
-      border-color: var(--accent-cyan);
-      color: var(--accent-cyan);
-    }
-
-    /* LENDER PROFILE CARDS */
-    .lender-profile-card {
+    .sub-box {
       background: rgba(10, 16, 29, 0.72);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-sm);
-      padding: 10px 12px;
+      padding: 9px 11px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
-    .lender-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
+    .inv-table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th { text-align: left; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); padding: 6px; border-bottom: 1px solid var(--border-subtle); }
+    td { padding: 7px 6px; border-bottom: 1px solid rgba(148, 163, 184, 0.07); vertical-align: middle; white-space: nowrap; }
 
-    .lender-title {
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
+    .capacity-bar { width: 100%; height: 7px; background: var(--bg-input); border-radius: 999px; overflow: hidden; }
+    .capacity-fill { height: 100%; background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue)); border-radius: 999px; transition: width 220ms ease; }
 
-    .lender-specs {
+    /* DRILL-DOWN RACK VIEW */
+    .drill-header {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      font-size: 0.73rem;
-      color: var(--accent-amber);
-      font-weight: 600;
-    }
-
-    /* STORE CHAIN LIST */
-    .store-item-row {
-      display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: rgba(10, 16, 29, 0.72);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-sm);
-      padding: 8px 10px;
-      font-size: 0.8rem;
-    }
-
-    .store-item-row.active-branch {
-      border-color: var(--accent-cyan);
-    }
-
-    /* TABLES */
-    .inv-table-wrap {
-      width: 100%;
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.8rem;
-    }
-
-    th {
-      text-align: left;
-      font-size: 0.68rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-      padding: 6px;
-      border-bottom: 1px solid var(--border-subtle);
-      white-space: nowrap;
-    }
-
-    td {
-      padding: 7px 6px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.07);
-      vertical-align: middle;
-      white-space: nowrap;
-    }
-
-    .capacity-bar {
-      width: 100%;
-      height: 7px;
       background: var(--bg-input);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .capacity-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue));
-      border-radius: 999px;
-      transition: width 240ms ease;
-    }
-
-    .stock-chip {
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 0.71rem;
-      font-weight: 700;
-    }
-
-    .stock-ok {
-      background: rgba(16, 185, 129, 0.14);
-      color: #34d399;
-    }
-
-    .stock-low {
-      background: rgba(245, 158, 11, 0.16);
-      color: #fbbf24;
-    }
-
-    .stock-empty {
-      background: rgba(148, 163, 184, 0.14);
-      color: var(--text-secondary);
-    }
-
-    .upgrade-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 8px 10px;
-      border-radius: var(--radius-sm);
-      background: rgba(10, 16, 29, 0.65);
-      border: 1px solid rgba(148, 163, 184, 0.1);
-    }
-
-    .event-feed {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 220px;
-      overflow-y: auto;
-    }
-
-    .event-item {
-      padding: 8px 10px;
-      border-radius: var(--radius-sm);
-      background: rgba(10, 16, 29, 0.7);
-      border-left: 3px solid var(--accent-cyan);
-      font-size: 0.78rem;
-    }
-
-    .event-head {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      font-weight: 700;
-      margin-bottom: 2px;
-    }
-
-    .event-day {
-      font-size: 0.68rem;
-      color: var(--accent-cyan);
-    }
-
-    .event-desc {
-      color: var(--text-secondary);
-      font-size: 0.75rem;
-    }
-
-    /* MODALS */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(3, 7, 18, 0.74);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal {
-      width: 100%;
-      max-width: 500px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      max-height: 88vh;
-      overflow-y: auto;
-    }
-
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .modal-title {
-      font-size: 1rem;
-      font-weight: 700;
-    }
-
-    .modal-close {
-      background: transparent;
       border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 0.76rem;
+    }
+
+    .breadcrumb-trail { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-weight: 600; }
+    .crumb-btn { background: transparent; border: none; color: var(--accent-cyan); font-size: 0.76rem; font-weight: 700; cursor: pointer; padding: 2px 4px; border-radius: 4px; }
+    .crumb-btn:hover { background: rgba(34, 211, 238, 0.12); }
+
+    .drill-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 520px) { .drill-grid-2 { grid-template-columns: 1fr; } }
+
+    .subdiv-box {
+      background: rgba(10, 16, 29, 0.78);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
       cursor: pointer;
+      text-align: left;
+      transition: all var(--transition);
     }
 
-    .loan-card {
-      background: var(--bg-card);
+    .subdiv-box:hover { border-color: var(--accent-cyan); background: rgba(19, 28, 49, 0.92); transform: translateY(-1px); }
+
+    .shelf-50-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 4px;
+      padding: 8px;
+      background: var(--bg-input);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
     }
 
-    .toast-container {
-      position: fixed;
-      bottom: 18px;
-      right: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      z-index: 200;
-    }
+    .slot-cell { aspect-ratio: 1 / 1; border-radius: 3px; background: rgba(148, 163, 184, 0.12); border: 1px solid rgba(148, 163, 184, 0.14); }
+    .slot-cell.filled-coffee { background: #22d3ee; border-color: #22d3ee; }
+    .slot-cell.filled-snacks { background: #10b981; border-color: #10b981; }
+    .slot-cell.filled-tech   { background: #a855f7; border-color: #a855f7; }
+    .slot-cell.filled-drinks { background: #3b82f6; border-color: #3b82f6; }
+    .slot-cell.filled-home   { background: #f59e0b; border-color: #f59e0b; }
 
-    .toast {
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      border-left: 4px solid var(--accent-cyan);
-      color: var(--text-primary);
-      padding: 10px 14px;
-      border-radius: var(--radius-sm);
-      font-size: 0.82rem;
-      font-weight: 600;
-    }
+    .stock-chip { padding: 2px 7px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; }
+    .stock-ok { background: rgba(16, 185, 129, 0.14); color: #34d399; }
+    .stock-low { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .stock-empty { background: rgba(148, 163, 184, 0.14); color: var(--text-secondary); }
 
-    .toast.error {
-      border-left-color: var(--accent-rose);
-    }
+    .event-feed { display: flex; flex-direction: column; gap: 6px; max-height: 150px; overflow-y: auto; }
+    .event-item { padding: 7px 10px; border-radius: var(--radius-sm); background: rgba(10, 16, 29, 0.7); border-left: 3px solid var(--accent-cyan); font-size: 0.76rem; }
 
-    .toast.success {
-      border-left-color: var(--accent-emerald);
-    }
+    /* MODALS & TOASTS */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(3, 7, 18, 0.75); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: 100%; max-width: 480px; background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 12px; max-height: 88vh; overflow-y: auto; }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; }
+    .modal-close { background: transparent; border: 1px solid var(--border-subtle); color: var(--text-secondary); width: 30px; height: 30px; border-radius: 8px; cursor: pointer; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-label { font-size: 0.76rem; font-weight: 600; color: var(--text-secondary); }
+
+    .toast-container { position: fixed; bottom: 18px; right: 18px; display: flex; flex-direction: column; gap: 8px; z-index: 200; }
+    .toast { background: var(--bg-card); border: 1px solid var(--border-strong); border-left: 4px solid var(--accent-cyan); color: var(--text-primary); padding: 10px 14px; border-radius: var(--radius-sm); font-size: 0.82rem; font-weight: 600; }
+    .toast.error { border-left-color: var(--accent-rose); }
+    .toast.success { border-left-color: var(--accent-emerald); }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- TOP COMMAND BAR -->
+    <!-- PART 1: TOPBAR -->
+    <div class="section-label">Part 1 • Command Topbar</div>
     <header class="topbar">
       <div class="brand-cluster">
         <div class="brand-badge">SC</div>
@@ -727,128 +338,80 @@
             <span>Storechain Tycoon</span>
             <span class="day-pill" id="dayBadge">Day 1</span>
           </div>
-          <div class="brand-sub" id="chainSummaryText">0 Stores • $0.00 Cash • Reputation 50/100</div>
+          <div class="brand-sub" id="ownedStoresListText">Owned Stores: None</div>
         </div>
       </div>
 
-      <div class="store-control-cluster">
-        <select id="storeSelect" class="store-select" aria-label="Select Active Store"></select>
-        <input id="storeNameInput" type="text" class="store-name-input" maxlength="32" placeholder="No store selected" />
-        <button id="toggleOpenBtn" class="btn status-toggle is-closed" type="button" disabled>NO STORE</button>
-        <button id="openBuyStoreModalBtn" class="btn btn-sm btn-emerald" type="button">+ Buy Store</button>
+      <div class="controls-row">
+        <select id="storeSelect" aria-label="Select Store"></select>
+        <input id="storeNameInput" type="text" class="store-name-input" maxlength="32" placeholder="Selected store name..." />
+        <button id="toggleOpenBtn" class="btn btn-sm" type="button" disabled>OPEN/CLOSE</button>
         <button id="nextDayBtn" class="btn btn-primary" type="button">End Day ▶</button>
-        <button id="autoDayBtn" class="btn btn-sm" type="button">Auto: OFF</button>
-        <button id="resetGameBtn" class="btn btn-sm btn-rose" type="button">Reset Blank</button>
+        <button id="resetGameBtn" class="btn btn-sm btn-rose" type="button">Reset</button>
       </div>
 
       <div class="kpi-mini-strip">
         <div class="kpi-mini">
-          <span class="kpi-mini-label">Reputation</span>
-          <span class="kpi-mini-val" id="repMiniVal" style="color: var(--accent-cyan);">50</span>
+          <span class="kpi-mini-label">Net Worth</span>
+          <span class="kpi-mini-val" id="netWorthMiniVal" style="color: var(--accent-emerald);">$0.00</span>
         </div>
         <div class="kpi-mini">
-          <span class="kpi-mini-label">Net Worth</span>
-          <span class="kpi-mini-val" id="netWorthMiniVal" style="color: var(--accent-emerald);">$0</span>
+          <span class="kpi-mini-label">Reputation</span>
+          <span class="kpi-mini-val" id="repMiniVal" style="color: var(--accent-cyan);">50</span>
         </div>
       </div>
     </header>
 
-    <!-- STARTER GUIDE & END-OF-DAY PROFIT REPORT -->
-    <section class="banner-strip">
-      <div class="banner-box" id="starterGuideBox">
-        <div class="banner-title">Game Loop • Blank Start</div>
-        <div class="stat-sub" id="starterGuideText">
-          Step 1: Borrow startup funds from a <strong>Money Lender</strong> below. Step 2: Buy your first <strong>Store</strong>. Step 3: Buy <strong>Wholesale Items</strong>, stock shelves, and click <strong>End Day</strong> to settle profit.
-        </div>
-      </div>
-
-      <div class="banner-box profit-box">
-        <div class="banner-title" id="closingReportTitle">Latest End-of-Day Profit Ledger</div>
-        <div class="ledger-pills" id="closingReportPills">
-          <span class="ledger-pill">Revenue: $0.00</span>
-          <span class="ledger-pill">COGS: -$0.00</span>
-          <span class="ledger-pill">Operating: -$0.00</span>
-          <span class="ledger-pill">Interest: -$0.00</span>
-          <span class="ledger-pill" style="color:var(--accent-emerald);font-weight:700;">Net Profit: $0.00</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- ROW 1: 5 PERFORMANCE GRAPHS -->
-    <section class="graphs-grid" aria-label="Performance Graphs">
+    <!-- PART 2: GRAPHS (DAILY REVENUE, DAILY PROFIT, CASH IN HAND) -->
+    <div class="section-label">Part 2 • Performance Graphs</div>
+    <section class="graphs-3">
       <article class="card">
         <div class="card-header">
-          <span class="card-title">Graph 1 • Daily Revenue</span>
+          <span class="card-title">Daily Revenue</span>
           <span class="card-tag">Sales</span>
         </div>
         <div class="metric-row">
-          <span class="metric-value" id="g1Val">$0</span>
-          <span class="delta-badge delta-flat" id="g1Delta">0.0%</span>
+          <span class="metric-value" id="gRevVal">$0</span>
+          <span class="delta-badge delta-flat" id="gRevDelta">0.0%</span>
         </div>
         <div class="chart-wrap"><canvas id="chartRevenue"></canvas></div>
       </article>
 
       <article class="card">
         <div class="card-header">
-          <span class="card-title">Graph 2 • Daily Net Profit</span>
-          <span class="card-tag">Profit</span>
+          <span class="card-title">Daily Profit</span>
+          <span class="card-tag">Net</span>
         </div>
         <div class="metric-row">
-          <span class="metric-value" id="g2Val">$0</span>
-          <span class="delta-badge delta-flat" id="g2Delta">0.0%</span>
+          <span class="metric-value" id="gProfitVal">$0</span>
+          <span class="delta-badge delta-flat" id="gProfitDelta">0.0%</span>
         </div>
         <div class="chart-wrap"><canvas id="chartProfit"></canvas></div>
       </article>
 
       <article class="card">
         <div class="card-header">
-          <span class="card-title">Graph 3 • Foot Traffic</span>
-          <span class="card-tag">Visitors</span>
-        </div>
-        <div class="metric-row">
-          <span class="metric-value" id="g3Val">0</span>
-          <span class="delta-badge delta-flat" id="g3Delta">0.0%</span>
-        </div>
-        <div class="chart-wrap"><canvas id="chartCustomers"></canvas></div>
-      </article>
-
-      <article class="card">
-        <div class="card-header">
-          <span class="card-title">Graph 4 • Cash in Hand</span>
+          <span class="card-title">Cash in Hand</span>
           <span class="card-tag">Liquidity</span>
         </div>
         <div class="metric-row">
-          <span class="metric-value" id="g4Val">$0</span>
-          <span class="delta-badge delta-flat" id="g4Delta">0.0%</span>
+          <span class="metric-value" id="gCashVal">$0</span>
+          <span class="delta-badge delta-flat" id="gCashDelta">0.0%</span>
         </div>
         <div class="chart-wrap"><canvas id="chartCash"></canvas></div>
       </article>
-
-      <article class="card">
-        <div class="card-header">
-          <span class="card-title">Graph 5 • Net Worth</span>
-          <span class="card-tag">Equity</span>
-        </div>
-        <div class="metric-row">
-          <span class="metric-value" id="g5Val">$0</span>
-          <span class="delta-badge delta-flat" id="g5Delta">0.0%</span>
-        </div>
-        <div class="chart-wrap"><canvas id="chartNetWorth"></canvas></div>
-      </article>
     </section>
 
-    <!-- ROW 2: CORE CASH, DEBT, PRICING & ASSETS -->
-    <section class="mid-grid">
+    <!-- PART 3: CURRENT STATE VALUES (CASH IN HAND TODAY, DEBT REMAINING, STORE PRICING) -->
+    <div class="section-label">Part 3 • Current State</div>
+    <section class="state-3">
       <article class="card">
         <div class="card-header">
-          <span class="card-title">Cash in Hand</span>
-          <span class="card-tag" id="adBoostTag">Ads: Inactive</span>
+          <span class="card-title">Cash in Hand Today</span>
+          <span class="card-tag" id="dayTagMid">Day 1</span>
         </div>
-        <div class="metric-value" id="cashInHandVal" style="color: var(--accent-emerald);">$0.00</div>
-        <div class="stat-sub" id="dailyOverheadHint">Daily store overhead: $0.00</div>
-        <div class="card-actions">
-          <button id="runAdBtn" class="btn btn-sm btn-emerald" type="button" disabled>Ad Blitz ($500)</button>
-        </div>
+        <div class="metric-value" id="cashTodayVal" style="color: var(--accent-emerald);">$0.00</div>
+        <div class="stat-sub" id="lastLedgerHint">Last settlement: $0.00 net profit</div>
       </article>
 
       <article class="card">
@@ -857,75 +420,100 @@
           <span class="card-tag" id="loanCountTag">0 Loans</span>
         </div>
         <div class="metric-value" id="debtRemainingVal" style="color: var(--accent-rose);">$0.00</div>
-        <div class="stat-sub" id="dailyInterestHint">Daily interest accrual: $0.00/day</div>
         <div class="card-actions">
           <button id="openDebtModalBtn" class="btn btn-sm btn-amber" type="button">Loan Details &amp; Repay</button>
-          <button id="quickPay1kBtn" class="btn btn-sm" type="button">Pay $1,000</button>
+          <button id="quickPay1kBtn" class="btn btn-sm" type="button">Repay $1,000</button>
         </div>
       </article>
 
       <article class="card">
         <div class="card-header">
-          <span class="card-title">Active Store Pricing</span>
-          <span class="card-tag" id="pricingEffectTag">NO STORE</span>
+          <span class="card-title">Store Pricing</span>
+          <span class="card-tag" id="pricingTag">NO STORE</span>
         </div>
         <div class="pricing-group" id="pricingGroup">
-          <button class="price-pill" data-pricing="budget" type="button">Budget<br/><span style="font-size:0.65rem;">-15% / +35%</span></button>
-          <button class="price-pill active" data-pricing="standard" type="button">Standard<br/><span style="font-size:0.65rem;">1.0x / 1.0x</span></button>
-          <button class="price-pill" data-pricing="premium" type="button">Premium<br/><span style="font-size:0.65rem;">+25% / -28%</span></button>
+          <button class="price-pill" data-pricing="budget" type="button">Budget (-15%)</button>
+          <button class="price-pill active" data-pricing="standard" type="button">Standard (1.0x)</button>
+          <button class="price-pill" data-pricing="premium" type="button">Premium (+25%)</button>
         </div>
-        <div class="stat-sub" id="activeStoreStatusHint">Buy a store first to set pricing.</div>
+        <div class="stat-sub" id="pricingHint">Select or buy a store to change pricing.</div>
       </article>
+    </section>
 
+    <!-- PART 4: EXPANSION (BUY NEW STORE, MONEY LENDERS, STORE ITEMS: SPACE / AISLE / SHELF) -->
+    <div class="section-label">Part 4 • Expansion</div>
+    <section class="grid-3">
+      <!-- BUY NEW STORE -->
       <article class="card">
         <div class="card-header">
-          <span class="card-title">Total Assets Value</span>
-          <span class="card-tag" id="storeCountTag">0 Stores</span>
+          <span class="card-title">Buy New Store</span>
+          <span class="card-tag" id="nextStoreTierTag">Tier 1</span>
         </div>
-        <div class="metric-value" id="totalAssetsVal" style="color: var(--accent-cyan);">$0.00</div>
-        <div class="stat-sub" id="nextStoreCostHint">Next store cost: $5,000.00</div>
+        <div class="metric-value" id="nextStoreCostVal" style="color: var(--accent-cyan);">$5,000.00</div>
+        <div class="stat-sub" id="nextStorePresetHint">Comes with 2 preset Space units (1 Space = max 2 Aisles, 1 Aisle = max 2 Shelves, 50 items/shelf).</div>
+        <div class="form-group">
+          <input id="newStoreNameInput" type="text" placeholder="Optional store name..." maxlength="32" />
+        </div>
         <div class="card-actions">
-          <button id="openBuyStoreModalBtn2" class="btn btn-sm btn-primary" type="button">Buy New Store</button>
+          <button id="buyStoreBtn" class="btn btn-emerald" type="button">Buy Store</button>
+        </div>
+      </article>
+
+      <!-- MONEY LENDERS -->
+      <article class="card">
+        <div class="card-header">
+          <span class="card-title">Money Lenders</span>
+          <span class="card-tag">Credit Profiles</span>
+        </div>
+        <div id="lendersList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </article>
+
+      <!-- STORE ITEMS (SPACE, AISLE, SHELF) -->
+      <article class="card">
+        <div class="card-header">
+          <span class="card-title">Store Structure Items</span>
+          <span class="card-tag">Space • Aisle • Shelf</span>
+        </div>
+        <div class="sub-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>Space Unit ($1,500)</strong>
+            <span class="card-tag" id="storeSpaceCountTag">0 Spaces</span>
+          </div>
+          <div class="stat-sub">Adds 1 Space to active store (holds up to 2 Aisles).</div>
+          <button id="buySpaceBtn" class="btn btn-sm" type="button" disabled>Buy +1 Space ($1,500)</button>
+        </div>
+
+        <div class="sub-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>Aisle ($600)</strong>
+            <label class="stat-sub">Space: <select id="targetSpaceSelect" style="padding:3px 6px;font-size:0.75rem;"></select></label>
+          </div>
+          <div class="stat-sub">Max 2 Aisles per Space (each Aisle holds up to 2 Shelves).</div>
+          <button id="buyAisleBtn" class="btn btn-sm" type="button" disabled>Buy +1 Aisle ($600)</button>
+        </div>
+
+        <div class="sub-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>Shelf ($350)</strong>
+            <label class="stat-sub">Aisle: <select id="targetAisleSelect" style="padding:3px 6px;font-size:0.75rem;"></select></label>
+          </div>
+          <div class="stat-sub">Max 2 Shelves per Aisle (50 items capacity per Shelf).</div>
+          <button id="buyShelfBtn" class="btn btn-sm" type="button" disabled>Buy +1 Shelf ($350)</button>
         </div>
       </article>
     </section>
 
-    <!-- ROW 3: DEDICATED MONEY LENDERS, STORE CHAIN & WHOLESALE STOCK CATALOG -->
-    <section class="directory-grid">
-      <!-- MONEY LENDERS PROFILES -->
+    <!-- PART 5: INVENTORY (WHOLESALE MARKET, BACKROOM STORAGE, ON-SHELF / RACK DRILL-DOWN) -->
+    <div class="section-label">Part 5 • Inventory &amp; Store Layout</div>
+    <section class="grid-3">
+      <!-- WHOLESALE MARKET -->
       <article class="card">
         <div class="card-header">
-          <span class="card-title">Money Lenders &amp; Profiles</span>
-          <span class="card-tag">Borrow Capital</span>
-        </div>
-        <div id="lenderProfilesList" style="display: flex; flex-direction: column; gap: 8px;"></div>
-      </article>
-
-      <!-- STORE CHAIN & EXPANSION -->
-      <article class="card">
-        <div class="card-header">
-          <span class="card-title">Store Chain &amp; Expansion</span>
-          <span class="card-tag" id="chainCostTag">Next: $5,000</span>
-        </div>
-        <div id="storeChainList" style="display: flex; flex-direction: column; gap: 8px;"></div>
-        <div class="card-actions">
-          <input id="quickStoreNameInput" type="text" class="inline-input" style="flex:1;min-width:120px;" maxlength="32" placeholder="New store name..." />
-          <button id="quickBuyStoreBtn" class="btn btn-sm btn-emerald" type="button">Buy Store</button>
-        </div>
-      </article>
-
-      <!-- WHOLESALE ITEMS STOCK CATALOG -->
-      <article class="card">
-        <div class="card-header">
-          <span class="card-title">Wholesale Stock Items</span>
-          <span class="card-tag">Buy Inventory</span>
-        </div>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <span class="stat-sub">Order batch size:</span>
-          <select id="batchQtySelect" class="qty-select">
-            <option value="10">10 units</option>
-            <option value="25" selected>25 units</option>
-            <option value="50">50 units</option>
+          <span class="card-title">Wholesale Market</span>
+          <select id="wholesaleQtySelect" style="padding:3px 7px;font-size:0.74rem;">
+            <option value="10">+10</option>
+            <option value="25" selected>+25</option>
+            <option value="50">+50</option>
           </select>
         </div>
         <div class="inv-table-wrap">
@@ -933,8 +521,7 @@
             <thead>
               <tr>
                 <th>Item</th>
-                <th>Wholesale</th>
-                <th>Trend</th>
+                <th>Rate</th>
                 <th>Buy</th>
               </tr>
             </thead>
@@ -942,154 +529,87 @@
           </table>
         </div>
       </article>
-    </section>
 
-    <!-- ROW 4: BACK ROOM, STORE SHELVES, UPGRADES & EVENT LOG -->
-    <section class="directory-grid">
-      <!-- BACK ROOM & SHELVES -->
+      <!-- BACKROOM STORAGE -->
       <article class="card">
         <div class="card-header">
-          <span class="card-title">Back Room &amp; Store Shelves</span>
-          <span class="card-tag" id="backroomCapLabel">0 / 0 backroom</span>
-        </div>
-        <div class="capacity-bar">
-          <div class="capacity-fill" id="backroomCapBar" style="width: 0%;"></div>
+          <span class="card-title">Backroom Storage</span>
+          <span class="card-tag" id="backroomTotalTag">0 Units</span>
         </div>
         <div class="inv-table-wrap">
           <table>
             <thead>
               <tr>
                 <th>Item</th>
-                <th>Backroom</th>
-                <th>Shelf</th>
-                <th>Stock</th>
+                <th>In Backroom</th>
+                <th>Cost</th>
               </tr>
             </thead>
-            <tbody id="combinedInvTbody"></tbody>
+            <tbody id="backroomTbody"></tbody>
           </table>
         </div>
-        <div class="card-actions">
-          <button id="restockAllBtn" class="btn btn-sm btn-primary" type="button" disabled>Move All to Shelves</button>
-        </div>
-      </article>
-
-      <!-- STORE UPGRADES -->
-      <article class="card">
-        <div class="card-header">
-          <span class="card-title">Active Store Upgrades</span>
-          <span class="card-tag">Capacity &amp; Staff</span>
-        </div>
-        <div id="upgradesList" style="display: flex; flex-direction: column; gap: 8px;"></div>
-      </article>
-
-      <!-- LIVE EVENT & DAILY LOG -->
-      <article class="card">
-        <div class="card-header">
-          <span class="card-title">Operations &amp; Event Log</span>
-          <span class="card-tag">Live Feed</span>
-        </div>
+        <div class="stat-sub">Recent Day Log:</div>
         <div class="event-feed" id="eventFeed"></div>
       </article>
+
+      <!-- ON-SHELF / RACK DRILL-DOWN -->
+      <article class="card">
+        <div class="card-header">
+          <span class="card-title">On-Shelf / Rack Overview</span>
+          <span class="card-tag" id="rackOverviewTag">0 / 0 Units</span>
+        </div>
+        <div id="rackDrillContainer" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <div class="sub-box" id="shelfPlaceBox">
+          <strong style="font-size:0.78rem;">Place Backroom Stock onto Shelf</strong>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <select id="placeSpaceSel" style="padding:4px 7px;font-size:0.74rem;"></select>
+            <select id="placeAisleSel" style="padding:4px 7px;font-size:0.74rem;"></select>
+            <select id="placeShelfSel" style="padding:4px 7px;font-size:0.74rem;"></select>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <select id="placeItemSel" style="flex:1;min-width:110px;padding:4px 7px;font-size:0.74rem;"></select>
+            <input id="placeQtyInput" type="number" min="1" max="50" value="10" style="width:68px;padding:4px 7px;font-size:0.74rem;" />
+            <button id="placeOnShelfBtn" class="btn btn-sm btn-primary" type="button" disabled>Stock Shelf</button>
+          </div>
+        </div>
+      </article>
     </section>
-  </div>
-
-  <!-- MODAL: BUY NEW STORE -->
-  <div class="modal-backdrop" id="buyStoreModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 class="modal-title">Purchase New Store</h3>
-        <button class="modal-close" type="button" onclick="closeModal('buyStoreModal')">✕</button>
-      </div>
-      <p class="stat-sub" id="modalBuyStoreDesc">Cost: $5,000.00</p>
-      <div class="form-group">
-        <label class="form-label" for="modalStoreNameInput">Store Name</label>
-        <input id="modalStoreNameInput" type="text" class="inline-input" maxlength="32" placeholder="e.g., Central Market Store" />
-      </div>
-      <div class="card-actions" style="justify-content: flex-end;">
-        <button class="btn" type="button" onclick="closeModal('buyStoreModal')">Cancel</button>
-        <button id="confirmBuyStoreBtn" class="btn btn-emerald" type="button">Confirm Purchase</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: DEBT & REPAYMENTS -->
-  <div class="modal-backdrop" id="debtModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 class="modal-title">Active Loans &amp; Repayments</h3>
-        <button class="modal-close" type="button" onclick="closeModal('debtModal')">✕</button>
-      </div>
-      <div id="activeLoansContainer" style="display: flex; flex-direction: column; gap: 10px;"></div>
-    </div>
   </div>
 
   <!-- MODAL: BORROW FROM LENDER -->
   <div class="modal-backdrop" id="loanModal">
     <div class="modal">
       <div class="modal-header">
-        <h3 class="modal-title" id="loanModalTitle">Borrow Funds</h3>
+        <h3 id="loanModalTitle">Borrow Money</h3>
         <button class="modal-close" type="button" onclick="closeModal('loanModal')">✕</button>
       </div>
       <p class="stat-sub" id="loanModalMeta"></p>
       <div class="form-group">
-        <label class="form-label" for="loanAmountInput">Amount to Borrow ($)</label>
-        <input id="loanAmountInput" type="number" class="inline-input" step="500" value="5000" />
+        <label class="form-label" for="loanAmountInput">Amount ($)</label>
+        <input id="loanAmountInput" type="number" step="500" value="5000" />
       </div>
-      <div class="card-actions" style="justify-content: flex-end;">
+      <div class="card-actions" style="justify-content:flex-end;">
         <button class="btn" type="button" onclick="closeModal('loanModal')">Cancel</button>
-        <button id="confirmLoanBtn" class="btn btn-amber" type="button">Take Loan</button>
+        <button id="confirmLoanBtn" class="btn btn-amber" type="button">Confirm Loan</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DEBT DETAILS & REPAY -->
+  <div class="modal-backdrop" id="debtModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Loans &amp; Repayments</h3>
+        <button class="modal-close" type="button" onclick="closeModal('debtModal')">✕</button>
+      </div>
+      <div id="loansModalBody" style="display:flex;flex-direction:column;gap:8px;"></div>
     </div>
   </div>
 
   <div class="toast-container" id="toastContainer"></div>
 
   <script>
-    const LENDER_PROFILES = {
-      metro: {
-        id: "metro",
-        name: "Metro Community Bank",
-        profile: "Starter credit for new store founders with low daily interest.",
-        riskTier: "Conservative",
-        dailyRate: 0.010,
-        minAmount: 500,
-        maxAmount: 20000,
-        minRep: 0,
-      },
-      apex: {
-        id: "apex",
-        name: "Apex Commercial Capital",
-        profile: "Mid-tier business credit for bulk stock and multi-store expansion.",
-        riskTier: "Moderate",
-        dailyRate: 0.022,
-        minAmount: 2000,
-        maxAmount: 75000,
-        minRep: 50,
-      },
-      vanguard: {
-        id: "vanguard",
-        name: "Vanguard Venture Credit",
-        profile: "High-ceiling emergency or rapid expansion capital at higher daily interest.",
-        riskTier: "High Risk",
-        dailyRate: 0.045,
-        minAmount: 5000,
-        maxAmount: 200000,
-        minRep: 40,
-      },
-    };
-
-    const UPGRADE_META = {
-      staff: { label: "Store Staff", desc: "Increases shopper flow & service speed", base: 1200, scale: 1.55, max: 10 },
-      shelves: { label: "Display Shelves", desc: "Increases shelf capacity per item", base: 1500, scale: 1.50, max: 10 },
-      backroom: { label: "Back Room Storage", desc: "Expands bulk stockroom capacity", base: 1800, scale: 1.50, max: 10 },
-    };
-
-    const PRICING_META = {
-      budget: { priceMult: 0.85, label: "0.85x Price • +35% Foot Traffic" },
-      standard: { priceMult: 1.00, label: "1.00x Price • Standard Traffic" },
-      premium: { priceMult: 1.25, label: "1.25x Price • -28% Foot Traffic" },
-    };
-
+    const SHELF_CAP = 50;
     let playerId = localStorage.getItem("storechain_player_id");
     if (!playerId) {
       playerId = "player_" + (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2, 12));
@@ -1097,53 +617,41 @@
     }
 
     let gameState = null;
-    let selectedLenderKey = "metro";
-    let autoTimer = null;
+    let catalogData = null;
+    let lastStoreId = null;
+    let selectedLenderId = null;
+    let drillView = { spaceIndex: null, aisleIndex: null, shelfIndex: null };
     let isBusy = false;
 
-    function fmtMoney(num) {
-      const n = Number(num || 0);
-      const sign = n < 0 ? "-" : "";
-      return sign + "$" + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    function fmtMoney(n) {
+      const val = Number(n || 0);
+      return (val < 0 ? "-" : "") + "$" + Math.abs(val).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    function fmtCompact(num) {
-      const n = Number(num || 0);
-      if (Math.abs(n) >= 1000000) return (n / 1000000).toFixed(2) + "M";
-      if (Math.abs(n) >= 10000) return (n / 1000).toFixed(1) + "k";
-      return Math.round(n).toLocaleString("en-US");
+    function fmtCompact(n) {
+      const val = Number(n || 0);
+      if (Math.abs(val) >= 1000000) return (val / 1000000).toFixed(2) + "M";
+      if (Math.abs(val) >= 10000) return (val / 1000).toFixed(1) + "k";
+      return Math.round(val).toLocaleString("en-US");
     }
 
     function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
-    function showToast(message, type = "info") {
-      const container = document.getElementById("toastContainer");
+    function showToast(msg, type = "info") {
+      const c = document.getElementById("toastContainer");
       const el = document.createElement("div");
       el.className = `toast ${type}`;
-      el.textContent = message;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = "0";
-        el.style.transition = "opacity 180ms ease";
-        setTimeout(() => el.remove(), 200);
-      }, 2800);
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 180); }, 2600);
     }
 
-    function openModal(id) {
-      document.getElementById(id).classList.add("open");
-    }
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
-    function closeModal(id) {
-      document.getElementById(id).classList.remove("open");
-    }
-
-    async function dispatchAction(action, payload = {}, silentSuccess = false) {
+    async function dispatchAction(action, payload = {}, silent = false) {
       if (isBusy) return null;
       isBusy = true;
       try {
@@ -1158,12 +666,13 @@
           return null;
         }
         gameState = data.state;
+        if (data.catalog) catalogData = data.catalog;
         renderAll(data.summary);
-        if (!silentSuccess && action !== "next_day" && action !== "select_store") {
+        if (!silent && action !== "next_day" && action !== "select_store") {
           showToast("Saved to Supabase", "success");
         }
         return data;
-      } catch (err) {
+      } catch (e) {
         showToast("Network error contacting FastAPI", "error");
         return null;
       } finally {
@@ -1180,9 +689,10 @@
           return;
         }
         gameState = data.state;
+        catalogData = data.catalog;
         renderAll(data.summary);
-      } catch (err) {
-        showToast("Could not connect to /api/state", "error");
+      } catch (e) {
+        showToast("Failed to reach /api/state", "error");
       }
     }
 
@@ -1191,138 +701,104 @@
       return gameState.stores.find((s) => s.id === gameState.activeStoreId) || gameState.stores[0];
     }
 
-    function getNextStoreCost() {
+    function getNextTier() {
+      const tiers = gameState?.storeTiers || catalogData?.store_tiers || [];
       const count = gameState?.stores?.length || 0;
-      return Math.round(5000 * Math.pow(1.4, count));
+      if (count < tiers.length) return tiers[count];
+      const last = tiers[tiers.length - 1] || { purchase_cost: 5000, preset_spaces: 2, label: "Branch" };
+      const extra = count - tiers.length + 1;
+      return {
+        tier_index: count + 1,
+        label: `Expansion Store #${count + 1}`,
+        purchase_cost: Math.round(Number(last.purchase_cost) * Math.pow(1.25, extra)),
+        preset_spaces: Number(last.preset_spaces || 2),
+      };
+    }
+
+    function shelfUsed(shelf) {
+      return Object.values(shelf.items || {}).reduce((a, b) => a + Number(b || 0), 0);
     }
 
     function renderAll(summary = null) {
       if (!gameState) return;
       const store = getActiveStore();
-      const totalDebt = summary?.totalDebt ?? (gameState.loans || []).reduce((a, l) => a + Number(l.remaining || 0), 0);
-      const totalAssets = summary?.totalAssets ?? 0;
-      const netWorth = summary?.netWorth ?? (totalAssets - totalDebt);
+      if (store?.id !== lastStoreId) {
+        drillView = { spaceIndex: null, aisleIndex: null, shelfIndex: null };
+        lastStoreId = store?.id || null;
+      }
 
+      const netWorth = summary?.netWorth ?? 0;
       renderTopbar(store, netWorth);
-      renderClosingReport();
       renderGraphs();
-      renderMiddleStrip(store, totalDebt, totalAssets);
-      renderLenderProfiles();
-      renderStoreChain(store);
-      renderWholesaleCatalog(store);
-      renderInventory(store);
-      renderUpgrades(store);
-      renderEvents();
+      renderCurrentState(store);
+      renderExpansion(store);
+      renderInventoryAndRack(store);
     }
 
     function renderTopbar(store, netWorth) {
       document.getElementById("dayBadge").textContent = `Day ${gameState.day}`;
-      document.getElementById("chainSummaryText").textContent =
-        `${gameState.stores.length} ${gameState.stores.length === 1 ? "Store" : "Stores"} • ${fmtMoney(gameState.cash)} Cash • Rep ${gameState.reputation}/100`;
+      const names = (gameState.stores || []).map((s) => s.name);
+      document.getElementById("ownedStoresListText").textContent = names.length
+        ? `Owned Stores (${names.length}): ${names.join(", ")}`
+        : "Owned Stores: None (Blank Start)";
 
-      const select = document.getElementById("storeSelect");
-      if (!gameState.stores.length) {
-        select.innerHTML = `<option value="">No Stores Owned</option>`;
-      } else {
-        select.innerHTML = gameState.stores
-          .map((s) => `<option value="${s.id}" ${store && s.id === store.id ? "selected" : ""}>${escapeHtml(s.name)} (${s.isOpen ? "OPEN" : "CLOSED"})</option>`)
-          .join("");
+      const sel = document.getElementById("storeSelect");
+      sel.innerHTML = gameState.stores?.length
+        ? gameState.stores.map((s) => `<option value="${s.id}" ${store && s.id === store.id ? "selected" : ""}>${escapeHtml(s.name)}</option>`).join("")
+        : `<option value="">No Stores</option>`;
+
+      const nameInp = document.getElementById("storeNameInput");
+      if (document.activeElement !== nameInp) {
+        nameInp.value = store ? store.name : "";
+        nameInp.disabled = !store;
       }
 
-      const nameInput = document.getElementById("storeNameInput");
-      if (document.activeElement !== nameInput) {
-        nameInput.value = store ? store.name : "";
-        nameInput.disabled = !store;
-      }
-
-      const toggleBtn = document.getElementById("toggleOpenBtn");
+      const togBtn = document.getElementById("toggleOpenBtn");
       if (!store) {
-        toggleBtn.textContent = "NO STORE";
-        toggleBtn.className = "btn status-toggle is-closed";
-        toggleBtn.disabled = true;
+        togBtn.textContent = "NO STORE";
+        togBtn.disabled = true;
       } else {
-        toggleBtn.disabled = false;
-        toggleBtn.textContent = store.isOpen ? "OPEN" : "CLOSED";
-        toggleBtn.className = `btn status-toggle ${store.isOpen ? "is-open" : "is-closed"}`;
+        togBtn.disabled = false;
+        togBtn.textContent = store.isOpen ? "OPEN" : "CLOSED";
+        togBtn.className = `btn btn-sm ${store.isOpen ? "btn-emerald" : "btn-rose"}`;
       }
 
+      document.getElementById("netWorthMiniVal").textContent = fmtMoney(netWorth);
       document.getElementById("repMiniVal").textContent = `${gameState.reputation}`;
-      const nwEl = document.getElementById("netWorthMiniVal");
-      nwEl.textContent = "$" + fmtCompact(netWorth);
-      nwEl.style.color = netWorth >= 0 ? "var(--accent-emerald)" : "var(--accent-rose)";
-    }
-
-    function renderClosingReport() {
-      const rep = gameState.lastDayReport || {
-        day: 0,
-        revenue: 0,
-        cogs: 0,
-        operatingCost: 0,
-        interestCost: 0,
-        netProfit: 0,
-        customers: 0,
-      };
-      document.getElementById("closingReportTitle").textContent =
-        rep.day > 0 ? `Day ${rep.day} End-of-Day Profit Report (${rep.customers} visitors)` : "Latest End-of-Day Profit Ledger";
-
-      const profitColor = rep.netProfit >= 0 ? "var(--accent-emerald)" : "var(--accent-rose)";
-      document.getElementById("closingReportPills").innerHTML = `
-        <span class="ledger-pill">Sales: ${fmtMoney(rep.revenue)}</span>
-        <span class="ledger-pill">COGS: -${fmtMoney(rep.cogs)}</span>
-        <span class="ledger-pill">Operating: -${fmtMoney(rep.operatingCost)}</span>
-        <span class="ledger-pill">Interest: -${fmtMoney(rep.interestCost)}</span>
-        <span class="ledger-pill" style="color:${profitColor};font-weight:700;">Net Profit: ${fmtMoney(rep.netProfit)}</span>
-      `;
-
-      const guideText = document.getElementById("starterGuideText");
-      if (gameState.cash <= 0 && gameState.stores.length === 0 && gameState.loans.length === 0) {
-        guideText.innerHTML = "Blank slate active: <strong>Borrow</strong> from a lender below, then <strong>Buy a Store</strong> and stock wholesale items.";
-      } else if (gameState.stores.length === 0) {
-        guideText.innerHTML = `You have <strong>${fmtMoney(gameState.cash)}</strong> cash. Buy your first store for <strong>${fmtMoney(getNextStoreCost())}</strong>.`;
-      } else {
-        guideText.innerHTML = `Manage stock, pricing, and loans, then click <strong>End Day</strong> to settle daily revenue, costs, interest, and profit.`;
-      }
     }
 
     function renderGraphs() {
       const h = gameState.history || {};
-      const configs = [
-        { id: "chartRevenue", valId: "g1Val", delId: "g1Delta", series: h.revenue || [0], color: "#22d3ee", isMoney: true, bar: false },
-        { id: "chartProfit", valId: "g2Val", delId: "g2Delta", series: h.profit || [0], color: "#10b981", isMoney: true, bar: true },
-        { id: "chartCustomers", valId: "g3Val", delId: "g3Delta", series: h.customers || [0], color: "#a855f7", isMoney: false, bar: true },
-        { id: "chartCash", valId: "g4Val", delId: "g4Delta", series: h.cash || [0], color: "#3b82f6", isMoney: true, bar: false },
-        { id: "chartNetWorth", valId: "g5Val", delId: "g5Delta", series: h.netWorth || [0], color: "#f59e0b", isMoney: true, bar: false },
+      const specs = [
+        { cid: "chartRevenue", vid: "gRevVal", did: "gRevDelta", arr: h.revenue || [0], color: "#22d3ee" },
+        { cid: "chartProfit", vid: "gProfitVal", did: "gProfitDelta", arr: h.profit || [0], color: "#10b981" },
+        { cid: "chartCash", vid: "gCashVal", did: "gCashDelta", arr: h.cash || [0], color: "#3b82f6" },
       ];
-
-      for (const cfg of configs) {
-        const arr = cfg.series.length ? cfg.series : [0];
-        const latest = arr[arr.length - 1];
-        const prev = arr.length > 1 ? arr[arr.length - 2] : latest;
-
-        document.getElementById(cfg.valId).textContent = cfg.isMoney
-          ? "$" + fmtCompact(latest)
-          : Math.round(latest).toLocaleString("en-US");
-
-        const badge = document.getElementById(cfg.delId);
+      for (const sp of specs) {
+        const arr = sp.arr.length ? sp.arr : [0];
+        const cur = arr[arr.length - 1];
+        const prev = arr.length > 1 ? arr[arr.length - 2] : cur;
+        document.getElementById(sp.vid).textContent = "$" + fmtCompact(cur);
+        const badge = document.getElementById(sp.did);
         if (!prev) {
           badge.textContent = "0.0%";
           badge.className = "delta-badge delta-flat";
         } else {
-          const pct = ((latest - prev) / Math.abs(prev)) * 100;
+          const pct = ((cur - prev) / Math.abs(prev)) * 100;
           badge.textContent = `${pct > 0 ? "+" : ""}${pct.toFixed(1)}%`;
           badge.className = `delta-badge ${pct > 0.05 ? "delta-up" : pct < -0.05 ? "delta-down" : "delta-flat"}`;
         }
-        drawSparkCanvas(cfg.id, arr, cfg.color, cfg.bar);
+        drawLineCanvas(sp.cid, arr, sp.color);
       }
     }
 
-    function drawSparkCanvas(canvasId, values, color, isBar) {
-      const canvas = document.getElementById(canvasId);
+    function drawLineCanvas(id, values, color) {
+      const canvas = document.getElementById(id);
       if (!canvas) return;
       const dpr = window.devicePixelRatio || 1;
       const rect = canvas.getBoundingClientRect();
-      const w = Math.max(120, rect.width || canvas.parentElement.clientWidth || 200);
-      const h = Math.max(56, rect.height || 82);
+      const w = Math.max(120, rect.width || canvas.parentElement.clientWidth || 240);
+      const h = Math.max(54, rect.height || 84);
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
@@ -1332,8 +808,7 @@
       ctx.scale(dpr, dpr);
       ctx.clearRect(0, 0, w, h);
 
-      const padX = 4;
-      const padY = 8;
+      const padX = 6, padY = 8;
       const plotW = Math.max(10, w - padX * 2);
       const plotH = Math.max(10, h - padY * 2);
       const minV = Math.min(...values);
@@ -1341,358 +816,382 @@
       const span = maxV - minV === 0 ? Math.max(1, Math.abs(maxV) * 0.2) : maxV - minV;
       const normY = (v) => padY + plotH - ((v - minV) / span) * plotH;
 
-      if (isBar) {
-        const gap = 4;
-        const barW = Math.max(4, (plotW - gap * (values.length - 1)) / values.length);
-        values.forEach((v, i) => {
-          const x = padX + i * (barW + gap);
-          const y = normY(v);
-          const barH = Math.max(3, h - padY - y);
-          ctx.fillStyle = v < 0 ? "rgba(244, 63, 94, 0.72)" : color + "b8";
-          ctx.beginPath();
-          ctx.roundRect(x, y, barW, barH, 3);
-          ctx.fill();
-        });
-      } else {
-        const stepX = values.length > 1 ? plotW / (values.length - 1) : 0;
-        const pts = values.map((v, i) => ({
-          x: padX + (values.length > 1 ? i * stepX : plotW / 2),
-          y: normY(v),
-        }));
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
-        ctx.stroke();
+      const stepX = values.length > 1 ? plotW / (values.length - 1) : 0;
+      const pts = values.map((v, i) => ({ x: padX + (values.length > 1 ? i * stepX : plotW / 2), y: normY(v) }));
 
-        const last = pts[pts.length - 1];
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        ctx.arc(last.x, last.y, 3.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+      ctx.stroke();
+
+      const last = pts[pts.length - 1];
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(last.x, last.y, 3.5, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     }
 
-    function renderMiddleStrip(store, totalDebt, totalAssets) {
-      document.getElementById("cashInHandVal").textContent = fmtMoney(gameState.cash);
+    function renderCurrentState(store) {
+      document.getElementById("dayTagMid").textContent = `Day ${gameState.day}`;
+      document.getElementById("cashTodayVal").textContent = fmtMoney(gameState.cash);
+      const rep = gameState.lastDayReport || {};
+      document.getElementById("lastLedgerHint").textContent =
+        rep.day > 0 ? `Day ${rep.day} Net Profit: ${fmtMoney(rep.netProfit)}` : "No day settled yet";
 
-      const adDays = store?.adBoostDays || 0;
-      const adTag = document.getElementById("adBoostTag");
-      adTag.textContent = adDays > 0 ? `Ads: ${adDays}d left` : "Ads: Inactive";
-      document.getElementById("runAdBtn").disabled = !store;
+      const debt = (gameState.loans || []).reduce((a, l) => a + Number(l.remaining || 0), 0);
+      document.getElementById("debtRemainingVal").textContent = fmtMoney(debt);
+      document.getElementById("loanCountTag").textContent = `${(gameState.loans || []).length} Loans`;
 
-      const totalOverhead = (gameState.stores || []).reduce((sum, s) => sum + 100 + (s.upgrades?.staff || 1) * 55, 0);
-      document.getElementById("dailyOverheadHint").textContent = `Daily overhead across chain: ${fmtMoney(totalOverhead)}`;
-
-      document.getElementById("debtRemainingVal").textContent = fmtMoney(totalDebt);
-      document.getElementById("loanCountTag").textContent = `${gameState.loans.length} ${gameState.loans.length === 1 ? "Loan" : "Loans"}`;
-
-      const dailyInt = (gameState.loans || []).reduce((sum, l) => sum + Number(l.remaining || 0) * Number(l.dailyRate || 0), 0);
-      document.getElementById("dailyInterestHint").textContent = `Daily interest accrual: ~${fmtMoney(dailyInt)}/day`;
-
-      document.querySelectorAll("#pricingGroup .price-pill").forEach((btn) => {
-        btn.classList.toggle("active", Boolean(store && btn.dataset.pricing === store.pricing));
-        btn.disabled = !store;
+      document.querySelectorAll("#pricingGroup .price-pill").forEach((b) => {
+        b.classList.toggle("active", Boolean(store && b.dataset.pricing === store.pricing));
+        b.disabled = !store;
       });
-      if (!store) {
-        document.getElementById("pricingEffectTag").textContent = "NO STORE";
-        document.getElementById("activeStoreStatusHint").textContent = "Buy a store first to manage pricing.";
-      } else {
-        document.getElementById("pricingEffectTag").textContent = store.pricing.toUpperCase();
-        document.getElementById("activeStoreStatusHint").textContent = PRICING_META[store.pricing]?.label || "";
-      }
-
-      const nextCost = getNextStoreCost();
-      document.getElementById("totalAssetsVal").textContent = fmtMoney(totalAssets);
-      document.getElementById("storeCountTag").textContent = `${gameState.stores.length} ${gameState.stores.length === 1 ? "Store" : "Stores"}`;
-      document.getElementById("nextStoreCostHint").textContent = `Next store cost: ${fmtMoney(nextCost)}`;
+      document.getElementById("pricingTag").textContent = store ? store.pricing.toUpperCase() : "NO STORE";
+      document.getElementById("pricingHint").textContent = store
+        ? `Active store: ${store.name} (${store.isOpen ? "Open for sales" : "Closed"})`
+        : "Buy a store first to manage pricing.";
     }
 
-    function renderLenderProfiles() {
-      const box = document.getElementById("lenderProfilesList");
-      box.innerHTML = Object.values(LENDER_PROFILES)
+    function renderExpansion(store) {
+      const tier = getNextTier();
+      document.getElementById("nextStoreTierTag").textContent = tier.label || `Tier ${tier.tier_index}`;
+      document.getElementById("nextStoreCostVal").textContent = fmtMoney(tier.purchase_cost);
+      document.getElementById("nextStorePresetHint").textContent =
+        `Includes ${tier.preset_spaces} preset Space unit(s). Each Space holds up to 2 Aisles; each Aisle holds up to 2 Shelves (50 items/shelf).`;
+
+      const lenders = gameState.lenders || catalogData?.lenders || [];
+      document.getElementById("lendersList").innerHTML = lenders
         .map((l) => {
-          const repOk = gameState.reputation >= l.minRep;
+          const ok = gameState.reputation >= Number(l.min_rep || 0);
           return `
-            <div class="lender-profile-card">
-              <div class="lender-top">
-                <span class="lender-title">${escapeHtml(l.name)}</span>
-                <span class="card-tag">${escapeHtml(l.riskTier)}</span>
+            <div class="sub-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>${escapeHtml(l.name)}</strong>
+                <span class="card-tag">${escapeHtml(l.risk_tier)}</span>
               </div>
               <div class="stat-sub">${escapeHtml(l.profile)}</div>
-              <div class="lender-specs">
-                <span>${(l.dailyRate * 100).toFixed(1)}%/day</span>
-                <span>$${l.minAmount.toLocaleString()} – $${l.maxAmount.toLocaleString()}</span>
-                <span>Min Rep: ${l.minRep}</span>
-              </div>
-              <div class="card-actions">
-                <button class="btn btn-sm btn-amber" type="button" ${repOk ? "" : "disabled"} onclick="openLoanModal('${l.id}')">
-                  ${repOk ? "Borrow Funds" : `Need Rep ${l.minRep}`}
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px;">
+                <span class="stat-sub" style="color:var(--accent-amber);font-weight:700;">
+                  ${(Number(l.daily_rate) * 100).toFixed(1)}%/day • $${Number(l.min_amount).toLocaleString()}–$${Number(l.max_amount).toLocaleString()}
+                </span>
+                <button class="btn btn-sm btn-amber" type="button" ${ok ? "" : "disabled"} onclick="openLoanModal('${l.id}')">
+                  ${ok ? "Borrow" : `Rep ${l.min_rep}+`}
                 </button>
               </div>
             </div>`;
         })
         .join("");
-    }
 
-    function renderStoreChain(activeStore) {
-      const nextCost = getNextStoreCost();
-      document.getElementById("chainCostTag").textContent = `Next: ${fmtMoney(nextCost)}`;
-      const box = document.getElementById("storeChainList");
+      const buySpaceBtn = document.getElementById("buySpaceBtn");
+      const buyAisleBtn = document.getElementById("buyAisleBtn");
+      const buyShelfBtn = document.getElementById("buyShelfBtn");
+      const spSel = document.getElementById("targetSpaceSelect");
+      const alSel = document.getElementById("targetAisleSelect");
 
-      if (!gameState.stores.length) {
-        box.innerHTML = `<div class="stat-sub">You own 0 stores yet. Borrow cash from a lender, then buy your first store below.</div>`;
+      if (!store) {
+        document.getElementById("storeSpaceCountTag").textContent = "0 Spaces";
+        buySpaceBtn.disabled = true;
+        buyAisleBtn.disabled = true;
+        buyShelfBtn.disabled = true;
+        spSel.innerHTML = "";
+        alSel.innerHTML = "";
         return;
       }
 
-      box.innerHTML = gameState.stores
-        .map((s) => {
-          const isAct = activeStore && s.id === activeStore.id;
-          return `
-            <div class="store-item-row ${isAct ? "active-branch" : ""}">
-              <div>
-                <strong>${escapeHtml(s.name)}</strong>
-                <div class="stat-sub">${s.isOpen ? "OPEN" : "CLOSED"} • ${s.pricing.toUpperCase()}</div>
-              </div>
-              <button class="btn btn-sm ${isAct ? "btn-primary" : ""}" type="button" onclick="selectStore('${s.id}')">
-                ${isAct ? "Active" : "Manage"}
-              </button>
-            </div>`;
-        })
-        .join("");
+      const spaces = store.layout?.spaces || [];
+      document.getElementById("storeSpaceCountTag").textContent = `${spaces.length} Space${spaces.length === 1 ? "" : "s"}`;
+      buySpaceBtn.disabled = false;
+
+      const prevSp = Number(spSel.value || 0);
+      spSel.innerHTML = spaces.map((sp, i) => `<option value="${i}" ${i === prevSp ? "selected" : ""}>Space #${i + 1} (${sp.aisles.length}/2)</option>`).join("");
+      const activeSpIdx = Math.min(Number(spSel.value || 0), Math.max(0, spaces.length - 1));
+      const chosenSpace = spaces[activeSpIdx];
+      buyAisleBtn.disabled = !chosenSpace || chosenSpace.aisles.length >= 2;
+
+      const aisles = chosenSpace?.aisles || [];
+      const prevAl = Number(alSel.value || 0);
+      alSel.innerHTML = aisles.map((al, i) => `<option value="${i}" ${i === prevAl ? "selected" : ""}>Aisle ${i + 1} (${al.shelves.length}/2)</option>`).join("");
+      const activeAlIdx = Math.min(Number(alSel.value || 0), Math.max(0, aisles.length - 1));
+      const chosenAisle = aisles[activeAlIdx];
+      buyShelfBtn.disabled = !chosenAisle || chosenAisle.shelves.length >= 2;
     }
 
-    function renderWholesaleCatalog(store) {
-      const batchQty = Number(document.getElementById("batchQtySelect").value || 25);
+    function renderInventoryAndRack(store) {
+      const qtyBatch = Number(document.getElementById("wholesaleQtySelect").value || 25);
       document.getElementById("marketTbody").innerHTML = (gameState.market || [])
-        .map((m) => {
-          const cost = Number(m.wholesale) * batchQty;
-          const trendUp = Number(m.trend || 0) >= 0;
-          return `
-            <tr>
-              <td>
-                <strong>${escapeHtml(m.name)}</strong>
-                <div style="font-size:0.68rem;color:var(--text-muted);">${escapeHtml(m.category || "Supply")}</div>
-              </td>
-              <td>$${Number(m.wholesale).toFixed(2)}</td>
-              <td style="color:${trendUp ? "var(--accent-emerald)" : "var(--accent-rose)"};font-weight:700;">
-                ${trendUp ? "+" : ""}${Number(m.trend || 0).toFixed(1)}%
-              </td>
-              <td>
-                <button class="btn btn-sm btn-emerald" type="button" ${!store ? "disabled" : ""} onclick="buyWholesale('${m.id}', ${batchQty})">
-                  +${batchQty} ($${cost.toFixed(0)})
-                </button>
-              </td>
-            </tr>`;
-        })
-        .join("");
-    }
-
-    function renderInventory(store) {
-      const tbody = document.getElementById("combinedInvTbody");
-      const restockBtn = document.getElementById("restockAllBtn");
-
-      if (!store) {
-        document.getElementById("backroomCapLabel").textContent = "No active store";
-        document.getElementById("backroomCapBar").style.width = "0%";
-        tbody.innerHTML = `<tr><td colspan="4" class="stat-sub">Buy a store to view back room and shelf stock.</td></tr>`;
-        restockBtn.disabled = true;
-        return;
-      }
-
-      const backroomMax = (store.upgrades?.backroom || 1) * 250;
-      const backroomTotal = (store.backroom || []).reduce((s, i) => s + i.qty, 0);
-      document.getElementById("backroomCapLabel").textContent = `${backroomTotal} / ${backroomMax} backroom`;
-      document.getElementById("backroomCapBar").style.width = `${Math.min(100, (backroomTotal / backroomMax) * 100)}%`;
-
-      tbody.innerHTML = (store.backroom || [])
-        .map((br) => {
-          const sh = (store.shelves || []).find((x) => x.id === br.id) || { qty: 0 };
-          return `
-            <tr>
-              <td><strong>${escapeHtml(br.name)}</strong></td>
-              <td>${br.qty}</td>
-              <td>${sh.qty}</td>
-              <td>
-                <button class="btn btn-sm" type="button" ${br.qty <= 0 ? "disabled" : ""} onclick="restockItem('${br.id}')">
-                  To Shelf
-                </button>
-              </td>
-            </tr>`;
-        })
-        .join("");
-
-      restockBtn.disabled = backroomTotal <= 0;
-    }
-
-    function renderUpgrades(store) {
-      const box = document.getElementById("upgradesList");
-      if (!store) {
-        box.innerHTML = `<div class="stat-sub">Purchase a store to unlock staff, shelf, and back room upgrades.</div>`;
-        return;
-      }
-      box.innerHTML = Object.entries(UPGRADE_META)
-        .map(([key, meta]) => {
-          const lvl = store.upgrades?.[key] || 1;
-          const isMax = lvl >= meta.max;
-          const cost = Math.round(meta.base * Math.pow(meta.scale, lvl - 1));
-          return `
-            <div class="upgrade-item">
-              <div>
-                <div style="font-size:0.82rem;font-weight:700;">${meta.label} <span style="color:var(--accent-cyan);">Lv.${lvl}/${meta.max}</span></div>
-                <div class="stat-sub">${meta.desc}</div>
-              </div>
-              <button class="btn btn-sm" type="button" ${isMax ? "disabled" : ""} onclick="buyUpgrade('${key}')">
-                ${isMax ? "MAXED" : `$${cost.toLocaleString()}`}
+        .map((m) => `
+          <tr>
+            <td><strong>${escapeHtml(m.name)}</strong></td>
+            <td>$${Number(m.wholesale).toFixed(2)}</td>
+            <td>
+              <button class="btn btn-sm btn-emerald" type="button" ${!store ? "disabled" : ""} onclick="buyWholesale('${m.id}', ${qtyBatch})">
+                Buy ($${(Number(m.wholesale) * qtyBatch).toFixed(0)})
               </button>
-            </div>`;
-        })
+            </td>
+          </tr>`)
         .join("");
-    }
 
-    function renderEvents() {
-      const feed = document.getElementById("eventFeed");
-      const events = gameState.events || [];
-      feed.innerHTML = events
-        .map(
-          (ev) => `
+      const brItems = store?.backroom || [];
+      const totalBr = brItems.reduce((a, b) => a + Number(b.qty || 0), 0);
+      document.getElementById("backroomTotalTag").textContent = `${totalBr} Units`;
+      document.getElementById("backroomTbody").innerHTML = store
+        ? brItems.map((b) => `
+            <tr>
+              <td><strong>${escapeHtml(b.name)}</strong></td>
+              <td>${b.qty}</td>
+              <td>$${Number(b.unitCost).toFixed(2)}</td>
+            </tr>`).join("")
+        : `<tr><td colspan="3" class="stat-sub">Buy a store to unlock backroom storage.</td></tr>`;
+
+      document.getElementById("eventFeed").innerHTML = (gameState.events || [])
+        .map((ev) => `
           <div class="event-item">
-            <div class="event-head">
+            <div style="display:flex;justify-content:space-between;font-weight:700;">
               <span>${escapeHtml(ev.title)}</span>
-              <span class="event-day">Day ${ev.day}</span>
+              <span style="color:var(--accent-cyan);">Day ${ev.day}</span>
             </div>
-            <div class="event-desc">${escapeHtml(ev.desc)}</div>
-          </div>`
-        )
+            <div class="stat-sub">${escapeHtml(ev.desc)}</div>
+          </div>`)
         .join("");
+
+      renderRackDrill(store);
+      renderShelfPlacementControls(store);
     }
 
-    function selectStore(storeId) {
-      dispatchAction("select_store", { storeId }, true);
+    function renderRackDrill(store) {
+      const box = document.getElementById("rackDrillContainer");
+      if (!store) {
+        document.getElementById("rackOverviewTag").textContent = "0 / 0 Units";
+        box.innerHTML = `<div class="stat-sub">Buy a store to view its space, aisle, and 50-item shelf layout.</div>`;
+        return;
+      }
+
+      const spaces = store.layout?.spaces || [];
+      let totalShelfItems = 0;
+      let totalShelfCap = 0;
+      spaces.forEach((sp) => sp.aisles.forEach((al) => al.shelves.forEach((sh) => {
+        totalShelfItems += shelfUsed(sh);
+        totalShelfCap += SHELF_CAP;
+      })));
+      document.getElementById("rackOverviewTag").textContent = `${totalShelfItems} / ${totalShelfCap} Units`;
+
+      if (drillView.spaceIndex !== null && !spaces[drillView.spaceIndex]) {
+        drillView = { spaceIndex: null, aisleIndex: null, shelfIndex: null };
+      }
+
+      let crumbs = `<button type="button" class="crumb-btn" onclick="drillTo(null, null, null)">${escapeHtml(store.name)}</button>`;
+      if (drillView.spaceIndex !== null) {
+        crumbs += `<span>›</span>` + (drillView.aisleIndex === null
+          ? `<span>Space #${drillView.spaceIndex + 1}</span>`
+          : `<button type="button" class="crumb-btn" onclick="drillTo(${drillView.spaceIndex}, null, null)">Space #${drillView.spaceIndex + 1}</button>`);
+      }
+      if (drillView.aisleIndex !== null) {
+        crumbs += `<span>›</span>` + (drillView.shelfIndex === null
+          ? `<span>Aisle ${drillView.aisleIndex + 1}</span>`
+          : `<button type="button" class="crumb-btn" onclick="drillTo(${drillView.spaceIndex}, ${drillView.aisleIndex}, null)">Aisle ${drillView.aisleIndex + 1}</button>`);
+      }
+      if (drillView.shelfIndex !== null) {
+        crumbs += `<span>›</span><span>Shelf ${drillView.shelfIndex + 1}</span>`;
+      }
+
+      const backCmd = drillView.shelfIndex !== null
+        ? `drillTo(${drillView.spaceIndex}, ${drillView.aisleIndex}, null)`
+        : drillView.aisleIndex !== null
+        ? `drillTo(${drillView.spaceIndex}, null, null)`
+        : drillView.spaceIndex !== null
+        ? `drillTo(null, null, null)`
+        : null;
+
+      const header = `<div class="drill-header"><div class="breadcrumb-trail">${crumbs}</div>${backCmd ? `<button type="button" class="btn btn-sm" onclick="${backCmd}">← Back</button>` : ""}</div>`;
+
+      // Level 3: Single Shelf (50-item capacity)
+      if (drillView.spaceIndex !== null && drillView.aisleIndex !== null && drillView.shelfIndex !== null) {
+        const shelf = spaces[drillView.spaceIndex].aisles[drillView.aisleIndex].shelves[drillView.shelfIndex];
+        const used = Math.min(SHELF_CAP, shelfUsed(shelf));
+        const fillLabel = used === 0 ? "Empty" : used >= SHELF_CAP ? "Full" : used >= 20 && used <= 30 ? "Half Empty" : "Partial";
+        const chipCls = used === 0 ? "stock-empty" : used >= SHELF_CAP ? "stock-ok" : "stock-low";
+
+        const slots = [];
+        for (const [itemId, q] of Object.entries(shelf.items || {})) {
+          for (let i = 0; i < Number(q || 0) && slots.length < SHELF_CAP; i++) slots.push(itemId);
+        }
+        const cells = Array.from({ length: SHELF_CAP }, (_, i) => {
+          const id = slots[i];
+          return `<div class="slot-cell ${id ? "filled-" + id : ""}" title="${id ? `Slot ${i + 1}: ${id}` : `Slot ${i + 1}: Empty`}"></div>`;
+        }).join("");
+
+        box.innerHTML = `
+          ${header}
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:0.82rem;">${used} / ${SHELF_CAP} Items</strong>
+            <span class="stock-chip ${chipCls}">${fillLabel}</span>
+          </div>
+          <div class="shelf-50-grid">${cells}</div>
+        `;
+        return;
+      }
+
+      // Level 2: Single Aisle (up to 2 Shelves)
+      if (drillView.spaceIndex !== null && drillView.aisleIndex !== null) {
+        const aisle = spaces[drillView.spaceIndex].aisles[drillView.aisleIndex];
+        const cards = (aisle.shelves || []).map((sh, idx) => {
+          const used = shelfUsed(sh);
+          const lbl = used === 0 ? "Empty" : used >= SHELF_CAP ? "Full" : "Partial";
+          return `
+            <button type="button" class="subdiv-box" onclick="drillTo(${drillView.spaceIndex}, ${drillView.aisleIndex}, ${idx})">
+              <div style="display:flex;justify-content:space-between;font-weight:700;font-size:0.8rem;">
+                <span>Shelf ${idx + 1}</span>
+                <span class="stock-chip ${used === 0 ? "stock-empty" : used >= SHELF_CAP ? "stock-ok" : "stock-low"}">${lbl}</span>
+              </div>
+              <div class="stat-sub">${used} / ${SHELF_CAP} items</div>
+              <div class="capacity-bar"><div class="capacity-fill" style="width:${Math.min(100, (used / SHELF_CAP) * 100)}%;"></div></div>
+            </button>`;
+        }).join("");
+        box.innerHTML = `${header}<div class="drill-grid-2">${cards || `<div class="stat-sub">No shelves yet. Buy one in Part 4.</div>`}</div>`;
+        return;
+      }
+
+      // Level 1: Single Space (up to 2 Aisles)
+      if (drillView.spaceIndex !== null) {
+        const space = spaces[drillView.spaceIndex];
+        const cards = (space.aisles || []).map((al, idx) => {
+          const used = (al.shelves || []).reduce((a, b) => a + shelfUsed(b), 0);
+          const cap = (al.shelves || []).length * SHELF_CAP;
+          return `
+            <button type="button" class="subdiv-box" onclick="drillTo(${drillView.spaceIndex}, ${idx}, null)">
+              <div style="display:flex;justify-content:space-between;font-weight:700;font-size:0.8rem;">
+                <span>Aisle ${idx + 1}</span>
+                <span class="card-tag">${al.shelves.length}/2 Shelves</span>
+              </div>
+              <div class="stat-sub">${used} / ${cap} shelf items</div>
+            </button>`;
+        }).join("");
+        box.innerHTML = `${header}<div class="drill-grid-2">${cards || `<div class="stat-sub">No aisles yet. Buy one in Part 4.</div>`}</div>`;
+        return;
+      }
+
+      // Level 0: Whole Store (1 div per Space)
+      const cards = spaces.map((sp, idx) => {
+        let used = 0, cap = 0, shelvesCnt = 0;
+        sp.aisles.forEach((al) => al.shelves.forEach((sh) => {
+          used += shelfUsed(sh);
+          cap += SHELF_CAP;
+          shelvesCnt += 1;
+        }));
+        return `
+          <button type="button" class="subdiv-box" onclick="drillTo(${idx}, null, null)">
+            <div style="display:flex;justify-content:space-between;font-weight:700;font-size:0.8rem;">
+              <span>Space #${idx + 1}</span>
+              <span class="card-tag">${sp.aisles.length}/2 Aisles</span>
+            </div>
+            <div class="stat-sub">${shelvesCnt} Shelves • ${used} / ${cap} items</div>
+            <div class="capacity-bar"><div class="capacity-fill" style="width:${cap ? Math.min(100, (used / cap) * 100) : 0}%;"></div></div>
+          </button>`;
+      }).join("");
+      box.innerHTML = `${header}<div class="drill-grid-2">${cards}</div>`;
+    }
+
+    function renderShelfPlacementControls(store) {
+      const btn = document.getElementById("placeOnShelfBtn");
+      const pSp = document.getElementById("placeSpaceSel");
+      const pAl = document.getElementById("placeAisleSel");
+      const pSh = document.getElementById("placeShelfSel");
+      const pIt = document.getElementById("placeItemSel");
+
+      if (!store) {
+        btn.disabled = true;
+        pSp.innerHTML = pAl.innerHTML = pSh.innerHTML = pIt.innerHTML = "";
+        return;
+      }
+
+      const spaces = store.layout?.spaces || [];
+      pSp.innerHTML = spaces.map((_, i) => `<option value="${i}">Sp #${i + 1}</option>`).join("");
+      const spIdx = Math.min(Number(pSp.value || 0), Math.max(0, spaces.length - 1));
+      const aisles = spaces[spIdx]?.aisles || [];
+      pAl.innerHTML = aisles.map((_, i) => `<option value="${i}">Al ${i + 1}</option>`).join("");
+      const alIdx = Math.min(Number(pAl.value || 0), Math.max(0, aisles.length - 1));
+      const shelves = aisles[alIdx]?.shelves || [];
+      pSh.innerHTML = shelves.map((sh, i) => `<option value="${i}">Sh ${i + 1} (${shelfUsed(sh)}/50)</option>`).join("");
+
+      const stockedBr = (store.backroom || []).filter((b) => Number(b.qty || 0) > 0);
+      pIt.innerHTML = stockedBr.length
+        ? stockedBr.map((b) => `<option value="${b.id}">${escapeHtml(b.name)} (${b.qty} in BR)</option>`).join("")
+        : `<option value="">Backroom Empty</option>`;
+
+      btn.disabled = !shelves.length || !stockedBr.length;
+    }
+
+    function drillTo(spaceIndex, aisleIndex, shelfIndex) {
+      drillView = { spaceIndex, aisleIndex, shelfIndex };
+      renderRackDrill(getActiveStore());
+    }
+
+    function openLoanModal(lenderId) {
+      selectedLenderId = lenderId;
+      const lenders = gameState?.lenders || catalogData?.lenders || [];
+      const l = lenders.find((x) => x.id === lenderId);
+      if (!l) return;
+      document.getElementById("loanModalTitle").textContent = l.name;
+      document.getElementById("loanModalMeta").textContent =
+        `Daily Rate: ${(Number(l.daily_rate) * 100).toFixed(1)}% • Range: $${Number(l.min_amount).toLocaleString()} – $${Number(l.max_amount).toLocaleString()}`;
+      const inp = document.getElementById("loanAmountInput");
+      inp.min = l.min_amount;
+      inp.max = l.max_amount;
+      inp.value = Math.min(5000, Number(l.max_amount));
+      openModal("loanModal");
+    }
+
+    function renderLoansModal() {
+      const box = document.getElementById("loansModalBody");
+      const loans = gameState?.loans || [];
+      if (!loans.length) {
+        box.innerHTML = `<p class="stat-sub">No active loans.</p>`;
+        return;
+      }
+      box.innerHTML = loans.map((ln) => `
+        <div class="sub-box">
+          <div style="display:flex;justify-content:space-between;">
+            <strong>${escapeHtml(ln.lender)}</strong>
+            <span style="color:var(--accent-rose);font-weight:700;">${fmtMoney(ln.remaining)}</span>
+          </div>
+          <div class="stat-sub">Interest: ${(Number(ln.dailyRate) * 100).toFixed(1)}%/day • Day ${ln.dayTaken}</div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm btn-emerald" type="button" onclick="repayLoan('${ln.id}', 1000)">Pay $1,000</button>
+            <button class="btn btn-sm btn-primary" type="button" onclick="repayLoan('${ln.id}', ${ln.remaining})">Pay Full</button>
+          </div>
+        </div>`).join("");
+    }
+
+    async function repayLoan(loanId, amount) {
+      const res = await dispatchAction("repay_loan", { loanId, amount });
+      if (res) renderLoansModal();
     }
 
     function buyWholesale(itemId, qty) {
       const store = getActiveStore();
-      if (!store) return;
-      dispatchAction("buy_wholesale", { storeId: store.id, itemId, qty });
+      if (store) dispatchAction("buy_wholesale", { storeId: store.id, itemId, qty });
     }
 
-    function restockItem(itemId) {
-      const store = getActiveStore();
-      if (!store) return;
-      dispatchAction("restock_shelves", { storeId: store.id, itemId });
-    }
-
-    function buyUpgrade(upgradeType) {
-      const store = getActiveStore();
-      if (!store) return;
-      dispatchAction("upgrade_store", { storeId: store.id, upgradeType });
-    }
-
-    function openLoanModal(lenderKey) {
-      selectedLenderKey = lenderKey;
-      const l = LENDER_PROFILES[lenderKey];
-      document.getElementById("loanModalTitle").textContent = l.name;
-      document.getElementById("loanModalMeta").textContent =
-        `Rate: ${(l.dailyRate * 100).toFixed(1)}%/day • Range: $${l.minAmount.toLocaleString()} – $${l.maxAmount.toLocaleString()}`;
-      const inp = document.getElementById("loanAmountInput");
-      inp.min = l.minAmount;
-      inp.max = l.maxAmount;
-      inp.value = Math.min(8000, l.maxAmount);
-      openModal("loanModal");
-    }
-
-    function renderDebtModal() {
-      const box = document.getElementById("activeLoansContainer");
-      if (!gameState.loans?.length) {
-        box.innerHTML = `<p class="stat-sub">No active loans.</p>`;
-        return;
-      }
-      box.innerHTML = gameState.loans
-        .map(
-          (loan) => `
-          <div class="loan-card">
-            <div style="display:flex;justify-content:space-between;">
-              <strong>${escapeHtml(loan.lender)}</strong>
-              <span style="color:var(--accent-rose);font-weight:700;">${fmtMoney(loan.remaining)}</span>
-            </div>
-            <div class="stat-sub">Borrowed Day ${loan.dayTaken} • Interest: ${(loan.dailyRate * 100).toFixed(1)}%/day</div>
-            <div class="card-actions">
-              <button class="btn btn-sm btn-emerald" type="button" onclick="repaySpecificLoan('${loan.id}', 1000)">Pay $1,000</button>
-              <button class="btn btn-sm btn-primary" type="button" onclick="repaySpecificLoan('${loan.id}', ${loan.remaining})">Pay Off Full</button>
-            </div>
-          </div>`
-        )
-        .join("");
-    }
-
-    async function repaySpecificLoan(loanId, amount) {
-      const res = await dispatchAction("repay_loan", { loanId, amount });
-      if (res) renderDebtModal();
-    }
-
-    function openBuyStoreModal() {
-      document.getElementById("modalBuyStoreDesc").textContent = `Cost: ${fmtMoney(getNextStoreCost())} cash`;
-      document.getElementById("modalStoreNameInput").value = "";
-      openModal("buyStoreModal");
-    }
-
-    // Listeners
+    // Event bindings
     document.getElementById("storeSelect").addEventListener("change", (e) => {
-      if (e.target.value) selectStore(e.target.value);
+      if (e.target.value) dispatchAction("select_store", { storeId: e.target.value }, true);
     });
-
     document.getElementById("storeNameInput").addEventListener("change", (e) => {
       const store = getActiveStore();
-      if (store && e.target.value.trim()) {
-        dispatchAction("rename_store", { storeId: store.id, name: e.target.value.trim() });
-      }
+      if (store && e.target.value.trim()) dispatchAction("rename_store", { storeId: store.id, name: e.target.value.trim() });
     });
-
     document.getElementById("toggleOpenBtn").addEventListener("click", () => {
       const store = getActiveStore();
       if (store) dispatchAction("toggle_store", { storeId: store.id });
     });
-
-    document.getElementById("nextDayBtn").addEventListener("click", () => {
-      dispatchAction("next_day", {}, true);
-    });
-
-    document.getElementById("autoDayBtn").addEventListener("click", (e) => {
-      if (autoTimer) {
-        clearInterval(autoTimer);
-        autoTimer = null;
-        e.target.textContent = "Auto: OFF";
-        e.target.classList.remove("btn-amber");
-      } else {
-        autoTimer = setInterval(() => {
-          if (!isBusy) dispatchAction("next_day", {}, true);
-        }, 3200);
-        e.target.textContent = "Auto: ON";
-        e.target.classList.add("btn-amber");
-      }
-    });
-
+    document.getElementById("nextDayBtn").addEventListener("click", () => dispatchAction("next_day", {}, true));
     document.getElementById("resetGameBtn").addEventListener("click", () => {
-      if (confirm("Reset everything back to $0 cash and 0 stores?")) {
-        dispatchAction("reset_game");
-      }
+      if (confirm("Reset game back to $0 cash and 0 stores?")) dispatchAction("reset_game");
     });
-
-    document.getElementById("runAdBtn").addEventListener("click", () => {
-      const store = getActiveStore();
-      if (store) dispatchAction("run_ad", { storeId: store.id });
-    });
-
-    document.getElementById("quickPay1kBtn").addEventListener("click", () => {
-      dispatchAction("repay_loan", { amount: 1000 });
-    });
-
-    document.getElementById("openDebtModalBtn").addEventListener("click", () => {
-      renderDebtModal();
-      openModal("debtModal");
-    });
+    document.getElementById("quickPay1kBtn").addEventListener("click", () => dispatchAction("repay_loan", { amount: 1000 }));
+    document.getElementById("openDebtModalBtn").addEventListener("click", () => { renderLoansModal(); openModal("debtModal"); });
 
     document.querySelectorAll("#pricingGroup .price-pill").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1701,40 +1200,56 @@
       });
     });
 
-    document.getElementById("openBuyStoreModalBtn").addEventListener("click", openBuyStoreModal);
-    document.getElementById("openBuyStoreModalBtn2").addEventListener("click", openBuyStoreModal);
-
-    document.getElementById("confirmBuyStoreBtn").addEventListener("click", async () => {
-      const name = document.getElementById("modalStoreNameInput").value.trim();
-      const res = await dispatchAction("buy_store", { name });
-      if (res) closeModal("buyStoreModal");
-    });
-
-    document.getElementById("quickBuyStoreBtn").addEventListener("click", () => {
-      const name = document.getElementById("quickStoreNameInput").value.trim();
+    document.getElementById("buyStoreBtn").addEventListener("click", () => {
+      const name = document.getElementById("newStoreNameInput").value.trim();
       dispatchAction("buy_store", { name });
-      document.getElementById("quickStoreNameInput").value = "";
+      document.getElementById("newStoreNameInput").value = "";
     });
 
     document.getElementById("confirmLoanBtn").addEventListener("click", async () => {
       const amount = Number(document.getElementById("loanAmountInput").value);
-      const res = await dispatchAction("take_loan", { lenderKey: selectedLenderKey, amount });
+      const res = await dispatchAction("take_loan", { lenderKey: selectedLenderId, amount });
       if (res) closeModal("loanModal");
     });
 
-    document.getElementById("restockAllBtn").addEventListener("click", () => {
+    document.getElementById("buySpaceBtn").addEventListener("click", () => {
       const store = getActiveStore();
-      if (store) dispatchAction("restock_shelves", { storeId: store.id, itemId: null });
+      if (store) dispatchAction("buy_space", { storeId: store.id });
     });
 
-    document.getElementById("batchQtySelect").addEventListener("change", () => {
-      renderWholesaleCatalog(getActiveStore());
+    document.getElementById("targetSpaceSelect").addEventListener("change", () => renderExpansion(getActiveStore()));
+
+    document.getElementById("buyAisleBtn").addEventListener("click", () => {
+      const store = getActiveStore();
+      const spaceIndex = Number(document.getElementById("targetSpaceSelect").value || 0);
+      if (store) dispatchAction("buy_aisle", { storeId: store.id, spaceIndex });
     });
 
-    window.addEventListener("resize", () => {
-      if (gameState) renderGraphs();
+    document.getElementById("buyShelfBtn").addEventListener("click", () => {
+      const store = getActiveStore();
+      const spaceIndex = Number(document.getElementById("targetSpaceSelect").value || 0);
+      const aisleIndex = Number(document.getElementById("targetAisleSelect").value || 0);
+      if (store) dispatchAction("buy_shelf", { storeId: store.id, spaceIndex, aisleIndex });
     });
 
+    document.getElementById("wholesaleQtySelect").addEventListener("change", () => renderInventoryAndRack(getActiveStore()));
+    document.getElementById("placeSpaceSel").addEventListener("change", () => renderShelfPlacementControls(getActiveStore()));
+    document.getElementById("placeAisleSel").addEventListener("change", () => renderShelfPlacementControls(getActiveStore()));
+
+    document.getElementById("placeOnShelfBtn").addEventListener("click", () => {
+      const store = getActiveStore();
+      if (!store) return;
+      dispatchAction("place_on_shelf", {
+        storeId: store.id,
+        spaceIndex: Number(document.getElementById("placeSpaceSel").value || 0),
+        aisleIndex: Number(document.getElementById("placeAisleSel").value || 0),
+        shelfIndex: Number(document.getElementById("placeShelfSel").value || 0),
+        itemId: document.getElementById("placeItemSel").value,
+        qty: Number(document.getElementById("placeQtyInput").value || 1),
+      });
+    });
+
+    window.addEventListener("resize", () => { if (gameState) renderGraphs(); });
     window.addEventListener("DOMContentLoaded", initGame);
   </script>
 </body>
