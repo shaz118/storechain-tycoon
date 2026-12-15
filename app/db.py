@@ -54,21 +54,23 @@ def load_game_catalog() -> dict:
     }
 
 
-def load_player_save(player_id: str) -> dict | None:
-    """Part 2: Fetch saved player state JSONB."""
+def load_player_record(player_id: str) -> dict | None:
+    """Part 2: Fetch full player record (player_id, password_hash, state)."""
     url = f"{SUPABASE_URL}/rest/v1/player_saves"
-    params = {"player_id": f"eq.{player_id}", "select": "state", "limit": "1"}
+    params = {
+        "player_id": f"eq.{player_id}",
+        "select": "player_id,password_hash,state",
+        "limit": "1",
+    }
     with httpx.Client(timeout=10.0) as client:
         resp = client.get(url, headers=_headers(), params=params)
         resp.raise_for_status()
         rows = resp.json()
-        if rows:
-            return rows[0].get("state")
-        return None
+        return rows[0] if rows else None
 
 
-def save_player_save(player_id: str, state: dict) -> dict:
-    """Part 2: Upsert player state JSONB + indexed top-level columns."""
+def save_player_record(player_id: str, state: dict, password_hash: str | None = None) -> dict:
+    """Part 2: Upsert player save and preserve password_hash."""
     url = f"{SUPABASE_URL}/rest/v1/player_saves"
     params = {"on_conflict": "player_id"}
     payload = {
@@ -78,6 +80,9 @@ def save_player_save(player_id: str, state: dict) -> dict:
         "current_day": int(state.get("day", 1)),
         "state": state,
     }
+    if password_hash is not None:
+        payload["password_hash"] = password_hash
+
     with httpx.Client(timeout=10.0) as client:
         resp = client.post(url, headers=_headers(), params=params, json=payload)
         resp.raise_for_status()
